@@ -1,0 +1,96 @@
+# Au trou !
+
+## Tenir ce fichier à jour (consigne pour chaque conversation)
+
+- **Le lire avant de toucher au jeu**, et le corriger dès qu'une information devient fausse : règle, nom de fonction, commande, piège. Modifier la section concernée, ne pas empiler un journal.
+- **À la fin de chaque session**, remplacer entièrement « Où on en est » (6 lignes au plus) et cocher `TODO.md`.
+- **Ce fichier est public** : `./publier.sh` l'envoie sur github.com avec le jeu. Ne jamais y mettre de nom de personne ou d'employeur, d'adresse mail, de mot de passe ni de clé secrète.
+- **Ce qui est sur github.com** : le jeu publié et ce fichier, rien d'autre. `jouer.py`, `TODO.md` et tous les dossiers `outils-*` et `trailer/` cités plus bas sont seulement sur le PC.
+- **Où modifier** : sur le PC, dans `en-ligne/`, jamais dans `publie/`, que `publier.sh` réécrit. Sans accès au PC, modifier `index.html` dans le dépôt et l'écrire dans « Où on en est » : il faudra reporter le changement dans `en-ligne/index.html` (la seule différence normale est la ligne `noindex`). `publier.sh` refuse d'envoyer tant que ce n'est pas récupéré.
+
+## Où on en est
+
+- **Dernière session (2026-12-22)** : jeu publié sur github.com, comptes joueurs, bouton Vidéo, nombre d'engins par équipe.
+- **État** : les 38 énigmes et les 224 du jour sont prouvées par le moteur du jeu, tous les tests passent (simulation, 6 langues). **Jeu publié, jouable sans le PC** : https://augustinlet.github.io/au-trou-3ndb4ni3/ Seuls le jeu publié et ce fichier (`publie/`) sont sous git ; les outils et le trailer n'ont aucune sauvegarde.
+- **Prochaine étape** : rien d'obligatoire. Comptes joueurs actifs (projet Firebase `au-trou`, offre gratuite). Faire essayer sur de vrais téléphones.
+- **À tester** : sur un vrai téléphone, difficulté des nouvelles énigmes, et avec quelqu'un qui découvre le jeu. Voir `TODO.md`.
+
+## Le projet
+
+Jeu de plateau au tour par tour : pousser les engins de chantier des autres dans le trou. Seul contre des robots, à 2-4 sur le même PC, ou en ligne (chacun sur son appareil, QR code). **Priorité à la version PC** : mobile natif et Play Store sont reportés, ne pas relancer le sujet sans demande.
+
+- Lancer : `python3 jouer.py` (Ctrl+C pour tout fermer). Le jeu s'ouvre sur http://127.0.0.1:47621.
+- **Site** : https://augustinlet.github.io/au-trou-3ndb4ni3/ (GitHub Pages, dépôt public et gratuit, branche `main`). Après une modification : `./publier.sh "ce qui change"` l'envoie sur github.com. Le lien se donne aux amis, pas aux inconnus : garder le nom au hasard et `noindex`. Hors du PC, le jeu n'a pas besoin de `jouer.py` : `address()` prend l'adresse de la page, et celui qui crée le salon joue.
+- `en-ligne/index.html` : **tout le jeu**, dans un seul fichier, sans étape de construction. C'est la source, on l'édite directement.
+- `en-ligne/langues/xx.js` : traductions, **générées** (ne pas éditer), voir plus bas.
+- `en-ligne/arrivee.html` : petite page que reçoivent les téléphones. Elle télécharge `index.html` en 6 morceaux découpés par `jouer.py`, puis l'affiche à sa place.
+- `jouer.py` : serveur local + tunnel. Il lit les fichiers une fois au démarrage, donc **le relancer après chaque modification**.
+- `index.html` (racine), `ancienne-version.html`, `en-ligne-v4.html` : anciennes versions, gardées telles quelles.
+
+## Dans index.html
+
+1. **Langues** : `tr('texte français',{var})` et `trn(un, plusieurs, n)`. La clé est le texte français.
+2. **Moteur** (entre `/*MOTEUR` et `/*FIN MOTEUR*/`), sans affichage : `MAPS`, `PUZZLES` (38 énigmes, 9 chantiers), `TUTOS`, `INTRO` (tutoriel), `BANK` (224 énigmes du jour), `move`, `blast`, `plan`, `levelTick`, `levelState`. Puis les robots : `simple` (facile, moyen), `smart` (difficile).
+   **Effondrement** (`nextCrack`) : au hasard, du bord vers le centre, pareil pour tous, avec deux règles à garder. Jamais d'îlot (`cut`), et chacun a le temps de sortir ses engins en un tour de 2 actions (`stuck`). Si aucune dalle ne convient, rien ne se fissure pendant un tour, puis on prend le moindre mal, sinon une partie pourrait ne jamais finir.
+   **Engins au choix** (`fleet`, `crew`) : les 3 de base par défaut. Même composition pour tous, à la même place vue de chaque camp ; tirage au sort s'il y en a plus que de places. Réglés au salon (`NET.doc.fleet`) ou avant une partie locale, gardés dans `M.fleet`.
+   **Nombre par équipe** (`units`, `NET.doc.nb`, `M.nb`) : 0 = selon le terrain (5 ou 6 à 2 joueurs, 4 sinon), ou 1 à 4 ; les places gardées sont tirées au sort, les mêmes pour tous. À 2 joueurs, avec moins de 3 engins, il faut tous les faire tomber (`winner`). Le tirage garde toujours un engin capable de pousser.
+   **Engins spéciaux** (mêmes règles partout) : la grue roule de 2 cases et s'arrête avant un obstacle ou un trou. Pelleteuse et bétonnière choisissent une case voisine (`job`, 1 action) ; bouger ou se faire pousser avant la fin annule le travail. Il se termine au début du prochain tour de leur joueur (`finish`), ou, en Aventure où il n'y a pas de tours, **après le coup suivant** (`levelTick`). La dalle du milieu ne se creuse pas. 3 coulées par manche ou par énigme (`POURS`), sinon deux bétonnières reboucheraient tout et la partie ne finirait jamais.
+   **Numéros de coup** (`play1`, champ `fin` des énigmes) : 0 à 3 avancer, 4 dynamite, 5 à 8 creuser ou couler. Dans `BANK` : `nesox`, puis `NESO`.
+3. **Réseau** : client MQTT maison vers deux relais publics (EMQX, HiveMQ). Chaque appareil publie **l'état complet** du salon ; le plus grand `seq` gagne, à égalité le plus petit `id`. Une pause ou une arrivée cède devant un coup joué au même instant.
+   **Rôles** : le PC qui héberge (`hosting`) crée le salon en spectateur (`NET.watch`, adresse `?ecran`) et garde le droit de lancer et de régler (`boss`). « Jouer aussi » prend une place libre ou celle d'un robot ; sinon on s'assoit au-delà des camps en cours (`seats[i]` avec `i >= P`) et on entre à la partie suivante. Pour connaître son camp, passer par `place`, jamais par `seats.indexOf`. La partie finie, chaque joueur peut relancer (`next`, `deal`) : le nombre de camps suit ceux qui sont là.
+   **QR code** : chaque appareil l'affiche (salon, Menu pendant la partie, écran de fin). Il mène au tunnel du PC : le PC doit rester allumé avec la page du salon ouverte.
+4. **Comptes** (facultatifs, pseudo + mot de passe, sans mail) : `CLOUD`, `connect`, `sync`, `blend`, `leaveAcc`. À la première visite (sauf arrivée par QR code), l'écran propose aussi « Jouer sans compte », retenu dans `autrou-sans`. Firebase garde les mots de passe, Firestore un seul texte par joueur (`joueurs/<uid>`, champ `t`), règles dans `outils-comptes/regles-firestore.txt`. On garde toujours le meilleur des deux appareils (`blend`) ; deux écritures en même temps se relisent (`updateTime`). Se déconnecter remet l'appareil à zéro, seulement une fois la progression bien envoyée. **Si la liste des énigmes change** (`PUZZLES.length`), `readCloud` refusera les anciens comptes : y écrire la reprise, comme `oldProg`. Pas de protection contre la triche, c'est voulu.
+5. **Vidéo** (`showVideo`, `VIDEO`) : bouton du menu, version légère du trailer (`trailer/au-trou-web.mp4`, 720p, 6 Mo) servie par le site publié, même depuis le PC, jamais par le tunnel. Rien ne se charge avant le clic, fermer coupe le téléchargement.
+6. **Interface** : `act` (jouer un coup) → `present` (animer) → `pass`. `ADV` = énigme en cours, `NET` = salon en ligne, `S` = plateau, `M` = match.
+
+Règles à respecter :
+- **Changer la forme de l'état partagé** : mettre à jour `validDoc` et augmenter la version (`v:9` et le sujet `autrou9/`), sinon une vieille page ouverte mélange les deux.
+- **Sécurité des messages** : ils viennent de relais publics. N'accepter que des entiers et des identifiants courts ; les noms passent par `tidy`, qui interdit `< > & "`.
+- **Progression des joueurs** (localStorage `autrou-*`) : ne jamais la perdre. Si la liste des énigmes ou des missions change, écrire la reprise de l'ancien format (exemples : `oldProg`, `newDay`). Remplacer une énigme à la même place garde l'étoile déjà gagnée.
+- **Plateau tourné** (`view`) : en ligne, chacun voit son camp en bas. Tester les affichages dans les 4 sens.
+- **Tenues** : le châssis peut changer, jamais l'outil (lame, rouleaux, godet), et la couleur de l'équipe reste dominante.
+- Toucher un de ses engins le sélectionne toujours ; pousser un allié se fait en glissant ou au clavier.
+
+## Sécurité de jouer.py
+
+Contrainte absolue : ne pas compromettre le PC. Deux serveurs, sur 127.0.0.1 seulement. Le tunnel (ssh vers localhost.run) ne mène qu'à celui des visiteurs, qui ne sait rendre que la page et les 5 fichiers de langue (dictionnaire `FILES`, aucun accès disque). Le tunnel s'ouvre quand un salon est créé et se ferme 4 min après. Ne pas élargir ça. La page a le droit d'appeler les deux relais et trois adresses de Google (comptes), et de lire la vidéo du site publié : ce sont des appels sortants du navigateur, rien n'entre dans le PC.
+
+Limite connue : le tunnel gratuit est lent (10 à 40 s pour rejoindre) et change d'adresse. Les coups n'y passent pas. Le site publié n'a pas ce défaut, donc plus besoin de cloudflared.
+
+## Tests (`outils-tests/`)
+
+Pas de node : tout tourne dans Chrome sans fenêtre.
+- `python3 essai.py ../en-ligne/index.html aventure-test.js 100` : joue un test dans la page. Options : taille `390,800` ou `1366,768`, et `LANGUE=ja` devant la commande.
+- `aventure-test.js` (38 énigmes + parties contre robots), `tuto-test.js`, `tuto-engins-test.js` (tutoriels et travaux des engins spéciaux, au doigt), `langue-test.js` (restes de français, débordements ; à lancer dans chaque langue), `bascule-test.js` (avec `LANGUE=`), `jour-test.js` (avec `390,800 jour-avant.js` à la fin).
+- `video-test.py` : bouton Vidéo dans un vrai Chrome, avec ce qui est téléchargé (`site` : avec la vidéo du vrai site et les protections de `jouer.py`).
+- `compte-vrai-test.py` : comptes et règles de la base avec le vrai Google ; crée deux comptes d'essai et les efface.
+- `compte-test.js` : comptes, avec un faux Google dans la page (deux appareils, conflit, hors ligne, appareil partagé).
+- `enligne-test.js` : à lancer deux fois en même temps, en ajoutant en tête `const CODE='ABC234',INDEX=0;` puis `INDEX=1` avec un code au hasard. Passe par les vrais relais.
+- `moteur.sh 'expression' fichier.js` : évalue avec le moteur seul. `preuve.js` prouve qu'une énigme est faisable et que son minimum est exact. **Prouver toute nouvelle énigme** : `./moteur.sh "PUZZLES.map(preuve).filter(Boolean)" preuve.js` doit rendre `[]`. Énigmes du jour : `./moteur.sh 'banque(0,224)' preuve.js jour-preuve.js` (idem), et `./moteur.sh 'tours()' jour-preuve.js` (en miroir et tournées, sur 1792 jours).
+- `python3 salon-test.py [dossier de photos]` : le jeu en ligne complet, 1 PC et 3 téléphones simulés avec un faux relais (50 s). `salon.py` est le banc lui-même, à réutiliser pour tout nouveau scénario ; il prend aussi des captures d'écran.
+- `./moteur.sh 'banc(3,20)' effondrement.js` : parties entre robots, compte les îlots et les engins piégés (3 joueurs, 20 parties par terrain). `PAGE=autre.html` devant pour comparer deux versions.
+- `python3 engins-salon-test.py [dossier de photos]` : choix des engins au salon, puis les 3 spéciaux joués au doigt, vus depuis 3 appareils.
+- `./moteur.sh 'engins()' engins-test.js` : règles et équité sur tous les terrains. `nombre()` et `finsN(2)` : pareil avec 1 à 4 engins par équipe. `fins(2)`, `fuite(2)` (le pire cas) : les parties finissent. `forces(4)` : chutes provoquées par type d'engin. `valeur('pelle')` : % de duels gagnés avec cet engin à la place d'un bulldozer.
+  Pelleteuse mesurée le 2026-12-22 (robots) : 47 % ± 3, presque un bulldozer. Creuser une dalle vide tout de suite n'y change rien (47 %), creuser derrière l'engin voisin non plus (49 %), force 2 donne 50 %. Règle gardée telle quelle.
+- `python3 site-test.py https://augustinlet.github.io/au-trou-3ndb4ni3/` : deux téléphones simulés jouent par le vrai site.
+- `python3 arrivee-test.py local` : page d'arrivée dans les 6 langues, morceaux coupés ou perdus. `python3 arrivee-test.py fr` : temps réel par le vrai tunnel (jouer.py arrêté).
+
+## Énigmes (`outils-enigmes/`)
+
+`gen.cpp` cherche et `desc.cpp` résout (g++ -O2 -std=c++17, mode d'emploi en tête de chaque fichier). Les règles du moteur sont recopiées dans `regles.h` : **toute règle changée dans le jeu doit l'être là aussi**, puis tout revérifier avec `preuve.js`. Énigme du jour : une par jour de semaine, 3 coups le lundi à 7 le dimanche, 32 semaines, puis en miroir ou tournées (`turnLevel`).
+
+## Traductions (`outils-langues/`)
+
+`cles.json` = textes français dans l'ordre ; `xx.txt` = une traduction par ligne, repère `@n` toutes les 10 lignes. Après avoir ajouté un texte dans le jeu : `python3 manquants.py`, compléter avec `python3 ajoute.py nouveau.json` (**à la fin** des fichiers), puis `python3 construire.py`, qui vérifie l'alignement et les variables. Un texte non traduit reste en français.
+
+## Trailer (`trailer/`)
+
+Vidéo de 31 s (1080p, 30 images/s), entièrement faite par script avec Blender 4.5 LTS portable (`~/Applications/blender-4.5.18-linux-x64/blender`, B ci-dessous). Musique et bruitages calculés en Python, donc libres de droits ; police Saira Stencil One (licence libre).
+
+- `modeles.py` : engins, décor, effets, caméra. `plans.py` : les 11 plans (une scène Blender chacun, `p01`…`p11`). `son.py` → `son.wav`. `montage.py` : textes, flashs, son, export MP4.
+- Refaire : `B -b --factory-startup -P construire.py` (→ `trailer.blend`), rendre les plans (`B -b trailer.blend -S 09_grue -a`, images dans `images/<plan>/`), `python3 son.py`, puis `B -b trailer.blend -P montage.py`. Tout refaire prend environ 25 min.
+- Version légère pour le jeu : `B -b --factory-startup -P web.py` (15 s), puis `../publier.sh`.
+- Vérifier vite : `B -b trailer.blend -P apercu.py -- dossier 09:1,30,60` (petites images), `python3 planche.py sortie.png images*.png` (planche).
+- **Pièges** : `construire.py -- p09 p11` ne garde **que** ces plans dans `trailer.blend`, donc tout reconstruire avant le rendu final. Un plateau `Plateau([...])` décrit les cases ('_' = trou) : un engin ne doit jamais être posé sur un '_'. 2 rendus en parallèle au maximum (carte graphique de 4 Go). En arrière-plan, mettre `bpy.context.window.scene = s` avant `frame_set`.
+- Montage calé sur la musique à 120 battements/min (15 images par temps). Durées des plans en images : 120, 60, 60, 90, 30, 90, 75, 75, 75, 60, 195 = 930.
+- `v1/` : trailer d'origine non corrigé (30 s). `v2/` : variante écartée, une seule partie suivie du début à la fin (31 s), avec ses scripts et ses images.
