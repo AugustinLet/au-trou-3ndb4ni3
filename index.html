@@ -2113,7 +2113,7 @@ function showPal(){
 
 /* Compte facultatif : pseudo et mot de passe, pour retrouver sa progression sur un autre appareil. Google (Firebase) garde les mots de passe,
    et la progression est un seul texte par joueur. Étoiles, succès et boulons ne font que monter : réunir deux appareils, c'est garder le meilleur des deux. */
-const CLOUD={projet:'',cle:''}; // vide : pas de comptes. Cette clé n'est pas secrète : ce sont les règles de Firestore qui protègent les données.
+const CLOUD={projet:'au-trou',cle:'AIzaSyCPP9uMoLMIMJO8v4O8m0ddLAuB8rbydR4'}; // vide : pas de comptes. Cette clé n'est pas secrète : ce sont les règles de Firestore qui protègent les données.
 const SAVED=['autrou-aventure3','autrou-palmares','autrou-tutos','autrou-moi'];
 // p pseudo, r jeton (vide : il faut se reconnecter), u identifiant, s reste à envoyer, l tenue changée ici
 let acc=readJson('autrou-compte',o=>tidy(o.p)===o.p&&typeof o.r==='string'&&/^[\w-]{1,128}$/.test(o.u),null), tok='', tokEnd=0, syncT=0, syncing=null, synced=0, absorbing=false;
@@ -2186,7 +2186,9 @@ async function connect(make){
  if([...p].length<3)return accSay(tr('Choisissez un pseudo de 3 à 12 lettres ou chiffres.'),true);
  if(w.length<6)return accSay(tr('Le mot de passe doit faire au moins 6 caractères.'),true);
  $('acGo').disabled=$('acNew').disabled=true;accSay(tr('Connexion...'));
- try{const j=await ask('https://identitytoolkit.googleapis.com/v1/accounts:'+(make?'signUp':'signInWithPassword')+'?key='+CLOUD.cle,{email:await mailOf(p),password:w,returnSecureToken:true});
+ try{const who={email:await mailOf(p),password:w,returnSecureToken:true},go=k=>ask('https://identitytoolkit.googleapis.com/v1/accounts:'+k+'?key='+CLOUD.cle,who);
+  // Déjà pris, mais avec ce mot de passe : c'est le même joueur, dont la première réponse s'est perdue en route.
+  const j=await(make?go('signUp').catch(e=>{if(e.code!=='EMAIL_EXISTS')throw e;return go('signInWithPassword').catch(()=>{throw e})}):go('signInWithPassword'));
   acc={p,r:j.refreshToken,u:j.localId,s:1};keepTok(j.idToken,+j.expiresIn);$('acP').value='';if(!me.n){me.n=p;store('autrou-moi',JSON.stringify(me));delete acc.l}saveAcc()}
  catch(e){$('acGo').disabled=$('acNew').disabled=false;return accSay(why(e),true)}
  try{await sync();accDraw()}catch(e){accDraw();accSay(why(e),true)}
