@@ -10,7 +10,7 @@
 
 ## Où on en est
 
-- **Dernière session (2026-12-22)** : jeu publié sur github.com, comptes joueurs, bouton Vidéo, nombre d'engins par équipe, installation comme une appli (icône).
+- **Dernière session (2026-12-22)** : vraie boutique (les boulons se dépensent, offres du jour) et réactions en ligne, à acheter ou à gagner. Avant : publication, comptes, installation comme une appli.
 - **État** : les 38 énigmes et les 224 du jour sont prouvées par le moteur du jeu, tous les tests passent (simulation, 6 langues). **Jeu publié, jouable sans le PC** : https://augustinlet.github.io/au-trou-3ndb4ni3/ Seuls le jeu publié et ce fichier (`publie/`) sont sous git ; les outils et le trailer n'ont aucune sauvegarde.
 - **Prochaine étape** : rien d'obligatoire. Comptes joueurs actifs (projet Firebase `au-trou`, offre gratuite). Faire essayer sur de vrais téléphones.
 - **À tester** : sur un vrai téléphone, difficulté des nouvelles énigmes, et avec quelqu'un qui découvre le jeu. Voir `TODO.md`.
@@ -50,7 +50,9 @@ Règles à respecter :
 - **Progression des joueurs** (localStorage `autrou-*`) : ne jamais la perdre. Si la liste des énigmes ou des missions change, écrire la reprise de l'ancien format (exemples : `oldProg`, `newDay`). Remplacer une énigme à la même place garde l'étoile déjà gagnée.
 - **Plateau tourné** (`view`) : en ligne, chacun voit son camp en bas. Tester les affichages dans les 4 sens.
 - **Tenues** : le châssis peut changer, jamais l'outil (lame, rouleaux, godet), et la couleur de l'équipe reste dominante.
-- **Boulons** (`pal.b`) : l'argent du jeu, il débloque sans se dépenser. Compteur `.cash` au menu (ouvre la boutique), en partie et en haut de la boutique, remis à jour par `showCash` à chaque `savePal`.
+- **Boulons** : `pal.b` = total gagné, **ne baisse jamais** (il donne le grade). Les achats sont dans `pal.o` (`{article: prix payé}`, article = lettre + numéro : `k` modèle, `h` chapeau, `m` motif, `r` réaction). Ce qui reste à dépenser = `purse()`, affiché par `.cash` / `showCash`. Donc ne jamais changer l'ordre de `MODELS`, `HATS`, `PAINTS`, `REACTS` : ajouter à la fin.
+- **Boutique** (`skins`, `pickSkin`, `buy`) : 2e valeur d'un article = prix, ou nom du succès qui le donne (pas à vendre). `deals()` : une tenue et une réaction à moitié prix par jour, les mêmes pour tous. `BEFORE` = anciens seuils : ce qui était déjà débloqué avant la boutique est offert (`owned`), ne pas y toucher. Comptes en `v:2` (une page d'avant demande de recharger au lieu d'effacer les achats).
+- **Réactions** (`REACTS`, `react`, `hearRe`, `bubble`) : 4 gratuites, 7 à acheter, 4 à gagner par un succès. Message MQTT à part, sujet `r`, non gardé par le relais, qui ne touche pas à `NET.doc`. 1,3 s entre deux envois ; à la réception, doublons, rafales et inconnus sont ignorés. Rangée `.emo` sous les boutons et sur l'écran de fin, seulement pour ceux qui jouent.
 - Toucher un de ses engins le sélectionne toujours ; pousser un allié se fait en glissant ou au clavier.
 
 ## Sécurité de jouer.py
@@ -65,6 +67,8 @@ Pas de node : tout tourne dans Chrome sans fenêtre.
 - `python3 essai.py ../en-ligne/index.html aventure-test.js 100` : joue un test dans la page. Options : taille `390,800` ou `1366,768`, et `LANGUE=ja` devant la commande.
 - `aventure-test.js` (38 énigmes + parties contre robots), `tuto-test.js`, `tuto-engins-test.js` (tutoriels et travaux des engins spéciaux, au doigt), `langue-test.js` (restes de français, débordements ; à lancer dans chaque langue), `bascule-test.js` (avec `LANGUE=`), `jour-test.js` (avec `390,800 jour-avant.js` à la fin).
 - `boulons-test.js` : compteur de boulons, à lancer en `390,800`, `360,640` et `1366,768`.
+- `boutique-test.js` (mêmes 3 tailles) : achats, offres, reprise d'une ancienne progression, réunion de deux appareils, faux messages. `reactions-test.py [dossier photos]` : 1 PC et 3 téléphones simulés. `reactions-relais-test.py` : par les vrais relais.
+- `langue-test.js` se lance avec `LANGUE=en` (ou es, de, ja, zh) : en français il signale tout. 4 dépassements de 3 px en chinois, connus.
 - `video-test.py` : bouton Vidéo dans un vrai Chrome, avec ce qui est téléchargé (`site` : avec la vidéo du vrai site et les protections de `jouer.py`).
 - `compte-vrai-test.py` : comptes et règles de la base avec le vrai Google ; crée deux comptes d'essai et les efface.
 - `compte-test.js` : comptes, avec un faux Google dans la page (deux appareils, conflit, hors ligne, appareil partagé).
