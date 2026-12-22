@@ -50,6 +50,7 @@ Règles à respecter :
 - **Progression des joueurs** (localStorage `autrou-*`) : ne jamais la perdre. Si la liste des énigmes ou des missions change, écrire la reprise de l'ancien format (exemples : `oldProg`, `newDay`). Remplacer une énigme à la même place garde l'étoile déjà gagnée.
 - **Plateau tourné** (`view`) : en ligne, chacun voit son camp en bas. Tester les affichages dans les 4 sens.
 - **Tenues** : le châssis peut changer, jamais l'outil (lame, rouleaux, godet), et la couleur de l'équipe reste dominante.
+- **Boulons** (`pal.b`) : l'argent du jeu, il débloque sans se dépenser. Compteur `.cash` au menu (ouvre la boutique), en partie et en haut de la boutique, remis à jour par `showCash` à chaque `savePal`.
 - Toucher un de ses engins le sélectionne toujours ; pousser un allié se fait en glissant ou au clavier.
 
 ## Sécurité de jouer.py
@@ -63,6 +64,7 @@ Limite connue : le tunnel gratuit est lent (10 à 40 s pour rejoindre) et change
 Pas de node : tout tourne dans Chrome sans fenêtre.
 - `python3 essai.py ../en-ligne/index.html aventure-test.js 100` : joue un test dans la page. Options : taille `390,800` ou `1366,768`, et `LANGUE=ja` devant la commande.
 - `aventure-test.js` (38 énigmes + parties contre robots), `tuto-test.js`, `tuto-engins-test.js` (tutoriels et travaux des engins spéciaux, au doigt), `langue-test.js` (restes de français, débordements ; à lancer dans chaque langue), `bascule-test.js` (avec `LANGUE=`), `jour-test.js` (avec `390,800 jour-avant.js` à la fin).
+- `boulons-test.js` : compteur de boulons, à lancer en `390,800`, `360,640` et `1366,768`.
 - `video-test.py` : bouton Vidéo dans un vrai Chrome, avec ce qui est téléchargé (`site` : avec la vidéo du vrai site et les protections de `jouer.py`).
 - `compte-vrai-test.py` : comptes et règles de la base avec le vrai Google ; crée deux comptes d'essai et les efface.
 - `compte-test.js` : comptes, avec un faux Google dans la page (deux appareils, conflit, hors ligne, appareil partagé).

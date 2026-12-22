@@ -210,6 +210,12 @@ kbd{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 
 #seats li.free{opacity:.6}
 #video .card{display:grid;gap:12px;padding:14px}#vid{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 130px);background:#2b1a12;border-radius:10px}#vidM{text-align:center;font-weight:700}#vidM:empty{display:none}
 #flU{margin-top:12px}
+.cash{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--cream);border-radius:99px;padding:3px 12px 3px 5px;font-weight:700;font-size:17px;line-height:1;min-height:0;white-space:nowrap}.cash svg{width:24px;height:24px;flex:none}.cash.up{animation:cash .5s ease-out}@keyframes cash{40%{transform:scale(1.25)}}
+#bCash{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;z-index:2;box-shadow:0 3px 0 #0004;min-height:36px}#tr{display:flex;justify-content:end;align-items:center;gap:10px}
+#skins .head{position:sticky;top:-17px;z-index:3;background:var(--cream);padding:8px 0;margin-top:-8px}#skins .head .cash{margin-left:auto}
+@media(max-width:560px){#tr{flex-direction:column;align-items:end;gap:4px}#tr .cash{font-size:14px;padding:2px 9px 2px 3px;gap:4px}#tr .cash svg{width:19px;height:19px}body #where{max-width:108px}
+ #bCash{top:max(6px,env(safe-area-inset-top));min-height:30px;font-size:15px;padding:2px 10px 2px 4px}#bCash svg{width:21px;height:21px}body #menu{padding-top:calc(max(6px,env(safe-area-inset-top)) + 36px)}
+ #skins .head{top:-11px;flex-wrap:nowrap;gap:10px}#skins .head h2{flex:1;font-size:23px;line-height:1.05}}
 #acF{display:grid;gap:12px}#acF[hidden]{display:none}#acF label{display:grid;gap:5px;font-weight:700}#acF input{letter-spacing:.02em;text-transform:none;font-size:20px}#acc p{text-align:center}#acM{min-height:1.3em;font-weight:700}#acM.bad{color:#b3261e}#bAcc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ask{display:grid;grid-template-columns:1fr auto;gap:12px}
 input{font:700 22px/1 Saira,sans-serif;letter-spacing:.12em;text-transform:uppercase;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);width:100%}
@@ -316,10 +322,11 @@ input.nick::placeholder{color:#2b1a12a0}
   <div class="row three" id="rMe"><button data-wear="moi">Tenues</button><button data-do="learn" id="bLearn">Tutoriel</button><button data-do="video">Vidéo</button><button data-do="acc" id="bAcc" hidden>Compte</button></div>
   <div class="row three"><button data-do="chrono"></button><button data-do="son"></button><button id="bLang" data-do="lang"></button></div>
  </div>
+ <button id="bCash" class="cash" data-wear="moi"></button>
 </div>
 
 <div id="game" hidden>
- <div id="top"><div id="tl"><button id="bPause">Pause<span> (Échap)</span></button><button id="bMenu" hidden>Menu</button></div><div id="turn" class="big" aria-live="polite"></div><div id="where"></div></div>
+ <div id="top"><div id="tl"><button id="bPause">Pause<span> (Échap)</span></button><button id="bMenu" hidden>Menu</button></div><div id="turn" class="big" aria-live="polite"></div><div id="tr"><div id="where"></div><span class="cash"></span></div></div>
  <div id="mid">
   <div class="col" id="L"></div>
   <div id="board">
@@ -346,7 +353,7 @@ input.nick::placeholder{color:#2b1a12a0}
 <div class="over" id="puzzle" hidden><div class="card small"><h2 id="pzT"></h2><div id="pzS"></div><p id="pzP" style="text-align:center"></p><div id="pzB"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div class="over" id="skins" hidden><div class="card">
- <div class="head"><h2 id="skT"></h2><button data-do="close" class="go">C'est bon<span class="esc"> (Échap)</span></button></div>
+ <div class="head"><h2 id="skT"></h2><span class="cash"></span><button data-do="close" class="go">C'est bon<span class="esc"> (Échap)</span></button></div>
  <div id="skP"></div><p id="skX" aria-live="polite"></p>
  <h3>Modèle</h3><div class="sks" id="skK"></div><h3>Chapeau</h3><div class="sks" id="skH"></div><h3>Carrosserie</h3><div class="sks" id="skM"></div>
  <p id="skN" style="margin-top:16px"></p>
@@ -2052,7 +2059,7 @@ function mission(id,day){
 const okInt=v=>Number.isInteger(v)&&v>=0&&v<1e9, isMap=o=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.entries(o).every(([k,v])=>/^\w{1,16}$/.test(k)&&okInt(v));
 const okPal=o=>isMap(o.n)&&isMap(o.a)&&okInt(o.b)&&okInt(o.s)&&okInt(o.sd)&&okInt(o.neu)&&okInt(o.d.day)&&okInt(o.d.bonus)&&okInt(o.d.e??0)&&[3,4].includes(o.d.m.length)&&o.d.m.every(m=>okInt(m.p)&&okInt(m.ok)&&!!mission(m.i,o.d.day));
 let pal={n:{},a:{},b:0,s:0,sd:0,neu:0,d:{day:0,bonus:0,m:[]}}, pend=[];
-const readPal=()=>{pal=readJson('autrou-palmares',okPal,pal)}, savePal=()=>store('autrou-palmares',JSON.stringify(pal)); // relu avant chaque écriture : deux onglets ne s'effacent pas
+const readPal=()=>{pal=readJson('autrou-palmares',okPal,pal)}, savePal=()=>{store('autrou-palmares',JSON.stringify(pal));showCash()}; // relu avant chaque écriture : deux onglets ne s'effacent pas
 function newDay(){
  const day=dayNo();if(pal.d.day===day&&pal.d.m.length===4)return false;
  if(pal.d.day===day&&pal.d.m.length===3){pal.d.m.push({i:'d0',p:0,ok:0});return true} // journée commencée avant l'énigme du jour
@@ -2100,6 +2107,10 @@ async function toast(title,txt,b){
  queue.push([title,txt,b]);if(toasting)return;toasting=true;
  while(queue.length){const[a,c,n]=queue.shift(),e=$('toast');e.innerHTML=COG+`<strong>${a}</strong><small>${c}${n?'. '+tr('+{n} boulons',{n}):''}</small>`;e.hidden=true;void e.offsetWidth;e.hidden=false;FX.pick();await wait(queue.length>2?1800:2800);e.hidden=true;await wait(150)}
  toasting=false;
+}
+// Le compteur de boulons : menu, partie et boutique.
+function showCash(){
+ for(const e of document.querySelectorAll('.cash')){if(e.dataset.n===String(pal.b))continue;const more=e.dataset.n!==undefined&&pal.b>e.dataset.n;e.dataset.n=pal.b;e.innerHTML=COG+`<b>${pal.b}</b>`;e.setAttribute('aria-label',tr('{n} boulons',{n:pal.b}));if(e.tagName!=='BUTTON')e.setAttribute('role','img');if(more){e.classList.remove('up');void e.offsetWidth;e.classList.add('up')}}
 }
 function palLabel(){const k=pal.d.m.filter(m=>m.ok).length,e=$('bPal').lastChild;e.innerHTML=tr("Missions du jour : {n} sur 4",{n:k})+(pal.neu?`<span class="neu">${trn('{n} nouveau','{n} nouveaux',pal.neu)}</span>`:'')}
 const bar=(v,g)=>`<div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div>`;
