@@ -5,12 +5,12 @@
 - **Le lire avant de toucher au jeu**, et le corriger dès qu'une information devient fausse : règle, nom de fonction, commande, piège. Modifier la section concernée, ne pas empiler un journal.
 - **À la fin de chaque session**, remplacer entièrement « Où on en est » (6 lignes au plus) et cocher `TODO.md`.
 - **Ce fichier est public** : `./publier.sh` l'envoie sur github.com avec le jeu. Ne jamais y mettre de nom de personne ou d'employeur, d'adresse mail, de mot de passe ni de clé secrète.
-- **Ce qui est sur github.com** : le jeu publié et ce fichier, rien d'autre. `jouer.py`, `TODO.md` et tous les dossiers `outils-*` et `trailer/` cités plus bas sont seulement sur le PC.
-- **Où modifier** : sur le PC, dans `en-ligne/`, jamais dans `publie/`, que `publier.sh` réécrit. Sans accès au PC, modifier `index.html` dans le dépôt et l'écrire dans « Où on en est » : il faudra reporter le changement dans `en-ligne/index.html` (la seule différence normale est la ligne `noindex`). `publier.sh` refuse d'envoyer tant que ce n'est pas récupéré.
+- **Ce qui est sur github.com** : le jeu publié et ce fichier, rien d'autre. `jouer.py`, `TODO.md` et tous les dossiers `outils-*`, `appli/` et `trailer/` cités plus bas sont seulement sur le PC.
+- **Où modifier** : sur le PC, dans `en-ligne/`, jamais dans `publie/`, que `publier.sh` réécrit. Sans accès au PC, modifier `index.html` dans le dépôt et l'écrire dans « Où on en est » : il faudra reporter le changement dans `en-ligne/index.html` (les seules différences normales sont la ligne `noindex` et les 5 lignes de `appli/tete.html`). `publier.sh` refuse d'envoyer tant que ce n'est pas récupéré.
 
 ## Où on en est
 
-- **Dernière session (2026-12-22)** : jeu publié sur github.com, comptes joueurs, bouton Vidéo, nombre d'engins par équipe.
+- **Dernière session (2026-12-22)** : jeu publié sur github.com, comptes joueurs, bouton Vidéo, nombre d'engins par équipe, installation comme une appli (icône).
 - **État** : les 38 énigmes et les 224 du jour sont prouvées par le moteur du jeu, tous les tests passent (simulation, 6 langues). **Jeu publié, jouable sans le PC** : https://augustinlet.github.io/au-trou-3ndb4ni3/ Seuls le jeu publié et ce fichier (`publie/`) sont sous git ; les outils et le trailer n'ont aucune sauvegarde.
 - **Prochaine étape** : rien d'obligatoire. Comptes joueurs actifs (projet Firebase `au-trou`, offre gratuite). Faire essayer sur de vrais téléphones.
 - **À tester** : sur un vrai téléphone, difficulté des nouvelles énigmes, et avec quelqu'un qui découvre le jeu. Voir `TODO.md`.
@@ -24,6 +24,7 @@ Jeu de plateau au tour par tour : pousser les engins de chantier des autres dans
 - `en-ligne/index.html` : **tout le jeu**, dans un seul fichier, sans étape de construction. C'est la source, on l'édite directement.
 - `en-ligne/langues/xx.js` : traductions, **générées** (ne pas éditer), voir plus bas.
 - `en-ligne/arrivee.html` : petite page que reçoivent les téléphones. Elle télécharge `index.html` en 6 morceaux découpés par `jouer.py`, puis l'affiche à sa place.
+- `appli/` : ce qui fait du site une appli installable (icône, ouverture sans barre d'adresse) : `manifest.webmanifest`, `tete.html` ajouté au `<head>` par `publier.sh`, icônes dessinées par `icones.py`. Site seulement, pas `jouer.py`. Pas de fonctionnement hors ligne : il faut Internet pour ouvrir le jeu.
 - `jouer.py` : serveur local + tunnel. Il lit les fichiers une fois au démarrage, donc **le relancer après chaque modification**.
 - `index.html` (racine), `ancienne-version.html`, `en-ligne-v4.html` : anciennes versions, gardées telles quelles.
 
@@ -72,6 +73,7 @@ Pas de node : tout tourne dans Chrome sans fenêtre.
 - `python3 engins-salon-test.py [dossier de photos]` : choix des engins au salon, puis les 3 spéciaux joués au doigt, vus depuis 3 appareils.
 - `./moteur.sh 'engins()' engins-test.js` : règles et équité sur tous les terrains. `nombre()` et `finsN(2)` : pareil avec 1 à 4 engins par équipe. `fins(2)`, `fuite(2)` (le pire cas) : les parties finissent. `forces(4)` : chutes provoquées par type d'engin. `valeur('pelle')` : % de duels gagnés avec cet engin à la place d'un bulldozer.
   Pelleteuse mesurée le 2026-12-22 (robots) : 47 % ± 3, presque un bulldozer. Creuser une dalle vide tout de suite n'y change rien (47 %), creuser derrière l'engin voisin non plus (49 %), force 2 donne 50 %. Règle gardée telle quelle.
+- `python3 appli-test.py <adresse>` : Chrome accepte d'installer le site, icônes lisibles, ouverture sans barre.
 - `python3 site-test.py https://augustinlet.github.io/au-trou-3ndb4ni3/` : deux téléphones simulés jouent par le vrai site.
 - `python3 arrivee-test.py local` : page d'arrivée dans les 6 langues, morceaux coupés ou perdus. `python3 arrivee-test.py fr` : temps réel par le vrai tunnel (jouer.py arrêté).
 
