@@ -203,6 +203,8 @@ kbd{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 
 #lCode{letter-spacing:.06em;background:var(--ink);color:var(--cream);border-radius:10px;padding:2px 12px;white-space:nowrap}
 .stack{display:grid;gap:12px}
 #seats li.free{opacity:.6}
+#video .card{display:grid;gap:12px;padding:14px}#vid{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 130px);background:#2b1a12;border-radius:10px}#vidM{text-align:center;font-weight:700}#vidM:empty{display:none}
+#acF{display:grid;gap:12px}#acF[hidden]{display:none}#acF label{display:grid;gap:5px;font-weight:700}#acF input{letter-spacing:.02em;text-transform:none;font-size:20px}#acc p{text-align:center}#acM{min-height:1.3em;font-weight:700}#acM.bad{color:#b3261e}#bAcc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ask{display:grid;grid-template-columns:1fr auto;gap:12px}
 input{font:700 22px/1 Saira,sans-serif;letter-spacing:.12em;text-transform:uppercase;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);width:100%}
 
@@ -305,7 +307,7 @@ input.nick::placeholder{color:#2b1a12a0}
   <button id="bNet" class="mode">Jouer en ligne<small>2 à 4 appareils, avec un QR code</small></button>
   <button id="bLocal" class="mode">Sur cet appareil<small>2 à 4 joueurs, chacun son tour</small></button>
   <button id="bPal" class="mode">Missions et succès<small></small></button>
-  <div class="row"><button data-wear="moi">Tenues</button><button data-do="learn" id="bLearn">Tutoriel</button></div>
+  <div class="row three" id="rMe"><button data-wear="moi">Tenues</button><button data-do="learn" id="bLearn">Tutoriel</button><button data-do="video">Vidéo</button><button data-do="acc" id="bAcc" hidden>Compte</button></div>
   <div class="row three"><button data-do="chrono"></button><button data-do="son"></button><button id="bLang" data-do="lang"></button></div>
  </div>
 </div>
@@ -357,6 +359,13 @@ input.nick::placeholder{color:#2b1a12a0}
 <div class="over" id="prep" hidden><div class="card small">
  <h2 id="pT"></h2><div id="pSet" class="stack"></div><div id="pWho"></div>
  <button id="pMap"></button><button id="pFleet" class="flt"></button><button id="pGo" class="go">Jouer</button><button data-do="close">Retour</button>
+</div></div>
+<div class="over" id="video" hidden><div class="card"><video id="vid" controls playsinline preload="none"></video><p id="vidM" role="status"></p><button data-do="close">Retour</button></div></div>
+<div class="over" id="acc" hidden><div class="card small">
+ <h2>Compte</h2><p id="acT"></p>
+ <form id="acF"><label>Pseudo<input id="acN" maxlength="12" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Mot de passe<input id="acP" type="password" maxlength="64" autocomplete="current-password"></label></form>
+ <p id="acM" role="status"></p>
+ <button type="button" data-do="login" id="acGo" class="go">Se connecter</button><button type="button" data-do="signup" id="acNew">Créer un compte</button><button type="button" data-do="logout" id="acOut">Se déconnecter</button><button data-do="close">Retour</button>
 </div></div>
 <div class="over" id="online" hidden><div class="card small">
  <h2>Jouer en ligne</h2>
@@ -1277,7 +1286,8 @@ const dirs=t=>(t?['ArrowUp','ArrowLeft','ArrowDown','ArrowRight']:['KeyW','KeyA'
 const keyHelp=t=>{const k=KEYS[t];return `<span>${dirs(t)}</span><span>${tr('avancer')}</span><span>${kb(k.prev)}${kb(k.next)}</span><span>${tr("changer d'engin")}</span><span>${kb(k.boom)}</span><span>${tr('dynamite')}</span>`+(M?.fleet?.some(x=>x==='pelle'||x==='beton')?`<span>${kb(k.job)}</span><span>${tr('creuser, couler')}</span>`:'')};
 
 /* réglages et état */
-const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+let onStore=null; // prévenu de chaque enregistrement (comptes)
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}onStore?.(k)};
 let limit=+(store('autrou-chrono')??30), snd=store('autrou-son')!=='0';
 let fleet=[...BASE]; // engins choisis, lus plus bas
 const saved={2:store('autrou-terrain'),3:store('autrou-terrain3'),4:store('autrou-terrain4')}; // dernier terrain choisi par mode
@@ -1475,7 +1485,7 @@ function newMatch(P,mode,map,{look,bots,fleet}=M){
 function play(){inMenu=false;$('menu').hidden=true;$('game').hidden=false;hideAll();document.activeElement?.blur()}
 function menu(){
  if(ADV?.tuto?.c===BASIC){ADV=S=null;busy=false;if(held){({S,M,ADV,sel,undo,msg,tl}=held);build()}held=null}
- inMenu=true;hideAll();$('game').hidden=true;$('menu').hidden=false;palLabel();$('bLearn').classList.toggle('go',!seen.includes(BASIC));
+ inMenu=true;hideAll();$('game').hidden=true;$('menu').hidden=false;palLabel();accLabel();$('bLearn').classList.toggle('go',!seen.includes(BASIC));
  const going=!!S&&won===null&&!NET&&!ADV?.over;$('bBack').hidden=!going;const c=lastRoom();$('bRe').hidden=!c;$('bRe').textContent=tr('Revenir dans le salon {code}',{code:c});const k=prog.filter(Boolean).length;$('bAdv').lastChild.innerHTML=(k?tr('Énigmes : {n} sur {total}',{n:k,total:PUZZLES.length}):tr('{n} énigmes',{n:PUZZLES.length}))+(pal.d.e?'':'<span class="neu">'+tr('Énigme du jour')+'</span>');(going?$('bBack'):$('bSolo')).focus({preventScroll:true});
 }
 // Met le score à jour si la manche est finie.
@@ -2086,15 +2096,104 @@ function showPal(){
  show('pal');
 }
 
+/* Compte facultatif : pseudo et mot de passe, pour retrouver sa progression sur un autre appareil. Google (Firebase) garde les mots de passe,
+   et la progression est un seul texte par joueur. Étoiles, succès et boulons ne font que monter : réunir deux appareils, c'est garder le meilleur des deux. */
+const CLOUD={projet:'',cle:''}; // vide : pas de comptes. Cette clé n'est pas secrète : ce sont les règles de Firestore qui protègent les données.
+const SAVED=['autrou-aventure3','autrou-palmares','autrou-tutos','autrou-moi'];
+// p pseudo, r jeton (vide : il faut se reconnecter), u identifiant, s reste à envoyer, l tenue changée ici
+let acc=readJson('autrou-compte',o=>tidy(o.p)===o.p&&typeof o.r==='string'&&/^[\w-]{1,128}$/.test(o.u),null), tok='', tokEnd=0, syncT=0, syncing=null, synced=0, absorbing=false;
+const saveAcc=()=>store('autrou-compte',JSON.stringify(acc));
+const accLabel=()=>{const on=!!CLOUD.cle;$('bAcc').hidden=!on;$('rMe').classList.toggle('three',!on);$('bAcc').textContent=acc?.r?acc.p:tr('Compte')};
+async function ask(url,body,method,auth){
+ const form=typeof body==='string';let r;
+ try{r=await fetch(url,{method:method||'POST',cache:'no-store',keepalive:!!body,signal:AbortSignal.timeout?.(12000),headers:{...(body?{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth}:{})},...(body?{body:form?body:JSON.stringify(body)}:{})})}catch{throw{code:'RESEAU'}}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:String(j.error?.message||r.status).split(' ')[0],kind:j.error?.status,status:r.status};return j;
+}
+// Firebase veut une adresse mail : on en fabrique une, qui n'existe pas, à partir du pseudo (sans accents ni majuscules).
+async function mailOf(p){
+ let k=p.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(!/^[a-z0-9]+$/.test(k))k='x'+[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)))].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,40);
+ return k+'@autrou.example';
+}
+const keepTok=(id,s)=>{tok=id;tokEnd=Date.now()+(s-60)*1000};
+async function token(){
+ if(tok&&Date.now()<tokEnd)return tok;const a=acc;
+ try{const j=await ask('https://securetoken.googleapis.com/v1/token?key='+CLOUD.cle,'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.r));a.r=j.refresh_token;keepTok(j.id_token,+j.expires_in);if(acc===a)saveAcc();return tok}
+ catch(e){if(/TOKEN|USER_/.test(e.code)&&acc===a){a.r='';saveAcc();accLabel()}throw e}
+}
+// Ce qui part dans le compte. fin et neu ne concernent que cet appareil.
+const mine=()=>{const{neu,...p}=pal,{fin,...n}=p.n;return{v:1,prog:[...prog],seen:[...seen].sort((a,b)=>a-b),moi:{...me},pal:{...p,n}}};
+const flat=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+function readCloud(t){
+ try{const o=JSON.parse(t);o.pal.neu=0;if(o.v===1&&okProg(PUZZLES.length)(o.prog)&&Array.isArray(o.seen)&&o.seen.every(Number.isInteger)&&okPal(o.pal)&&(o.moi.c===null||goodLook(o.moi))){delete o.pal.neu;return o}}catch{}
+ throw{code:'FORMAT'}; // écrit par une version plus récente du jeu : ne surtout pas l'écraser
+}
+function blend(a,b){ // a : cet appareil, b : le compte
+ const n={...b.n},hi=a.b>=b.b?a:b,lo=hi===a?b:a,A={...a.a};for(const k in a.n)n[k]=Math.max(n[k]||0,a.n[k]);if(a.n.fin!==undefined)n.fin=a.n.fin;
+ for(const k in b.a)A[k]=Math.min(A[k]??1/0,b.a[k]);
+ const more=ACH.filter(([id])=>lo.a[id]&&!hi.a[id]).reduce((t,x)=>t+x[3],0),done=d=>d.m.filter(m=>m.ok).length*1e3+d.m.reduce((t,m)=>t+m.p,0);
+ let d=a.d.day>b.d.day?a.d:b.d;
+ if(a.d.day===b.d.day)d=a.d.m.length===b.d.m.length&&a.d.m.every((m,i)=>m.i===b.d.m[i].i)?{...a.d,bonus:Math.max(a.d.bonus,b.d.bonus),e:Math.max(a.d.e||0,b.d.e||0),m:a.d.m.map((m,i)=>({i:m.i,p:Math.max(m.p,b.d.m[i].p),ok:Math.max(m.ok,b.d.m[i].ok)}))}:done(a.d)>done(b.d)?a.d:b.d;
+ return{n,a:A,b:hi.b+more,neu:a.neu,s:a.sd===b.sd?Math.max(a.s,b.s):a.sd>b.sd?a.s:b.s,sd:Math.max(a.sd,b.sd),d};
+}
+function absorb(c){
+ absorbing=true;
+ try{readPal();c.prog.forEach((v,i)=>prog[i]=Math.max(prog[i],v));for(const t of c.seen)if(!seen.includes(t))seen.push(t);
+  if(!acc.l&&!NET&&c.moi.c!==null)Object.assign(me,c.moi);pal=blend(pal,c.pal);savePal();
+  store(SAVED[0],JSON.stringify(prog));store(SAVED[2],JSON.stringify(seen));store(SAVED[3],JSON.stringify(me));gain([],true)}finally{absorbing=false}
+}
+async function syncOnce(){
+ const a=acc,url=`https://firestore.googleapis.com/v1/projects/${CLOUD.projet}/databases/(default)/documents/joueurs/${a.u}`,t=await token();let c=null,time='';
+ try{const j=await ask(url,null,'GET',t);time=j.updateTime;c=readCloud(j.fields?.t?.stringValue)}catch(e){if(e.status!==404)throw e}
+ if(acc!==a)return true; // déconnecté entre-temps
+ const before=flat(mine());if(c)absorb(c);const m=flat(mine());a.s=0;
+ if(!c||flat(c)!==m)try{await ask(url+'?currentDocument.'+(time?'updateTime='+encodeURIComponent(time):'exists=false'),{fields:{t:{stringValue:m}}},'PATCH',t)}catch(e){a.s=1;if(/FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(e.kind))return false;throw e} // un autre appareil vient d'écrire : on relit
+ if(!a.s)delete a.l;if(acc===a)saveAcc();synced=Date.now();
+ if(m!==before&&inMenu){const o=top();if(!o)menu();else if(o==='adv')showAdv()}
+ return true;
+}
+// Lit le compte, réunit, renvoie. Une seule à la fois ; échoue sans rien perdre, l'appareil garde tout.
+const sync=()=>syncing??=(async()=>{try{for(let k=0;k<4;k++)if(await syncOnce())return;throw{code:'RESEAU'}}finally{syncing=null}})();
+const quietSync=()=>{if(acc?.r&&CLOUD.cle)sync().catch(()=>{}).then(()=>{if(top()==='acc')accDraw()})};
+onStore=k=>{if(!acc||absorbing||!SAVED.includes(k))return;acc.s=1;if(k==='autrou-moi')acc.l=1;saveAcc();syncT||=setTimeout(()=>{syncT=0;quietSync()},15000)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden?acc?.s:Date.now()-synced>12e4)quietSync()});addEventListener('online',quietSync);
+const WHY={EMAIL_EXISTS:tr('Ce pseudo est déjà pris.'),TOO_MANY_ATTEMPTS_TRY_LATER:tr('Trop d’essais : attendez un peu.'),RESEAU:tr('Pas de connexion. Réessayez dans un moment.'),FORMAT:tr('Rechargez la page : le jeu a été mis à jour.')};
+const why=e=>WHY[e?.code]||(/CREDENTIAL|PASSWORD|EMAIL_NOT/.test(e?.code)?tr('Pseudo ou mot de passe incorrect.'):/TOKEN|USER_/.test(e?.code)?tr('Reconnectez-vous.'):tr('Le compte ne répond pas ({code}).',{code:e?.code||'?'}));
+const accSay=(t,bad)=>{$('acM').textContent=t;$('acM').classList.toggle('bad',!!bad)};
+function accDraw(){
+ const on=!!acc?.r;$('acF').hidden=$('acGo').hidden=$('acNew').hidden=on;$('acOut').hidden=!on;$('acOut').disabled=$('acGo').disabled=$('acNew').disabled=false;
+ $('acT').textContent=on?tr('Connecté : {nom}',{nom:acc.p}):tr('Facultatif : retrouvez vos étoiles, vos succès et vos tenues sur tous vos appareils.');
+ accSay(on?acc.s?tr('Vos derniers progrès partiront dès que possible.'):tr('Progression enregistrée.'):acc?tr('Reconnectez-vous.'):'');
+}
+function showAcc(){accDraw();if(!acc?.r)$('acN').value=acc?.p||me.n||'';$('acP').value='';show('acc');quietSync()}
+async function connect(make){
+ const p=tidy($('acN').value),w=$('acP').value;if($('acGo').disabled)return;
+ if([...p].length<3)return accSay(tr('Choisissez un pseudo de 3 à 12 lettres ou chiffres.'),true);
+ if(w.length<6)return accSay(tr('Le mot de passe doit faire au moins 6 caractères.'),true);
+ $('acGo').disabled=$('acNew').disabled=true;accSay(tr('Connexion...'));
+ try{const j=await ask('https://identitytoolkit.googleapis.com/v1/accounts:'+(make?'signUp':'signInWithPassword')+'?key='+CLOUD.cle,{email:await mailOf(p),password:w,returnSecureToken:true});
+  acc={p,r:j.refreshToken,u:j.localId,s:1};keepTok(j.idToken,+j.expiresIn);$('acP').value='';if(!me.n){me.n=p;store('autrou-moi',JSON.stringify(me));delete acc.l}saveAcc()}
+ catch(e){$('acGo').disabled=$('acNew').disabled=false;return accSay(why(e),true)}
+ try{await sync();accDraw()}catch(e){accDraw();accSay(why(e),true)}
+ accLabel();
+}
+// Sur un appareil partagé, le suivant doit partir de zéro : la progression reste dans le compte, à condition d'y être bien arrivée.
+async function leaveAcc(){
+ $('acOut').disabled=true;accSay(tr('Enregistrement...'));
+ try{await sync()}catch(e){if(acc?.r){accDraw();return accSay(tr('Impossible d’enregistrer : restez connecté pour ne rien perdre.'),true)}}
+ if(acc?.r){absorbing=true;prog.fill(0);seen.length=0;pal={n:{},a:{},b:0,s:0,sd:0,neu:0,d:{day:0,bonus:0,m:[]}};newDay();Object.assign(me,{n:'',c:null,h:0,m:0,k:0});savePal();[prog,0,seen,me].forEach((o,i)=>o&&store(SAVED[i],JSON.stringify(o)));absorbing=false}
+ acc=null;tok='';store('autrou-compte','null');accDraw();$('acN').value='';accSay(tr('Déconnecté. Votre progression reste dans le compte.'));menu();show('acc');
+}
+
 /* fenêtres */
-const OV=['lang','maps','fleet','skins','pause','puzzle','pal','adv','end','lobby','online','prep'], top=()=>OV.find(i=>!$(i).hidden);
-const hideAll=()=>OV.forEach(i=>$(i).hidden=true);
+const OV=['video','acc','lang','maps','fleet','skins','pause','puzzle','pal','adv','end','lobby','online','prep'], top=()=>OV.find(i=>!$(i).hidden);
+const hideAll=()=>{OV.forEach(i=>$(i).hidden=true);stopVideo()};
 const host=()=>$(top()||(inMenu?'menu':'game'));
 const btns=()=>[...host().querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled);
 const from={}; // bouton à retrouver en refermant une fenêtre
 function show(id){from[id]=document.activeElement;$(id).hidden=false;$(id).scrollTop=0;($(id).querySelector('#grid .cur')||$(id).querySelector('.go')||btns()[0])?.focus({preventScroll:true})}
 function close(){
- const id=top();if(id==='adv'&&!inMenu&&ADV?.over)return menu();if(!id||id==='end'||id==='puzzle'||id==='lobby'||id==='pause'&&halted())return;$(id).hidden=true;
+ const id=top();if(id==='adv'&&!inMenu&&ADV?.over)return menu();if(!id||id==='end'||id==='puzzle'||id==='lobby'||id==='pause'&&halted())return;$(id).hidden=true;stopVideo();
  if(!top()&&!inMenu)document.activeElement?.blur();else if(from[id]?.offsetParent)from[id].focus({preventScroll:true});else (host().querySelector('.go:not([hidden])')||btns()[0])?.focus({preventScroll:true});
 }
 const mini=(s,cols,lv)=>`<svg viewBox="-.3 -.3 ${s.n+.6} ${s.n+.6}">${s.tiles.map((t,i)=>t?`<rect x="${i%s.n+.04}" y="${(i/s.n|0)+.04}" width=".92" height=".92" rx=".08" fill="${lv?t===2?'#f5a88c':s.ice[i]?'#a5dcf0':'var(--slab)':'var(--slab)'}"/>`:'').join('')}${lv?.but===2?`<rect x="${lv.flag%s.n+.14}" y="${(lv.flag/s.n|0)+.14}" width=".72" height=".72" rx=".1" fill="#fff" stroke="#2b1a12" stroke-width=".1" stroke-dasharray=".2 .12"/>`:''}${s.bonus.map(b=>`<rect x="${b.x+.22}" y="${b.y+.22}" width=".56" height=".56" rx=".1" fill="var(--red)"/>`).join('')}${s.ps.map(p=>`<g transform="translate(${p.x} ${p.y}) scale(.01) rotate(${p.dir*90} 50 50)">${ART[p.type](cols[p.team])}</g>`).join('')}</svg>`;
@@ -2105,13 +2204,18 @@ function maps(P,cb,cols=COL){
  show('maps');
 }
 function settings(){$('bLang').textContent=LANGS[LANG];for(const b of document.querySelectorAll('[data-do=chrono]'))b.textContent=limit?tr('Chrono : {n} s',{n:limit}):tr('Chrono : sans');for(const b of document.querySelectorAll('[data-do=son]'))b.textContent=snd?tr('Son : oui'):tr('Son : non')}
+// La vidéo vient toujours du site, jamais du PC. Rien n'est demandé avant le clic, et fermer arrête le téléchargement.
+const VIDEO='https://augustinlet.github.io/au-trou-3ndb4ni3/au-trou.mp4';
+function showVideo(){const v=$('vid');$('vidM').textContent='';v.muted=!snd;v.src=VIDEO;show('video');v.play().catch(()=>{})}
+function stopVideo(){const v=$('vid');if(v.hasAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}
+$('vid').addEventListener('error',()=>{if($('vid').hasAttribute('src'))$('vidM').textContent=tr('Pas de connexion. Réessayez dans un moment.')});
 const FLAGS={fr:'FR',en:'EN',es:'ES',de:'DE',ja:'JA',zh:'ZH'};
 function showLang(){
  $('lnT').textContent=tr('Langue');$('lnB').innerHTML=Object.entries(LANGS).map(([k,n])=>`<button lang="${k}" data-ln="${k}" aria-pressed="${k===LANG}">${n}</button>`).join('');show('lang');$('lnB').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
 // La page se recharge dans la nouvelle langue ; un salon ouvert et sa place sont retrouvés grâce au code dans l'adresse.
 function setLang(k){if(!Object.hasOwn(LANGS,k))return;store('autrou-langue',k);if(k===LANG)return close();location.reload()}
-const DO={join:()=>join(),base:()=>setFleet([...BASE]),invite:()=>inviteQr(),lang:()=>showLang(),learn:()=>learn(),close,resume:()=>halted()?resume():close(),menu:()=>{if(top()==='end'&&early())return;if(NET)leave();menu()},lobby:()=>{if(top()==='end'&&early())return;toLobby()},
+const DO={join:()=>join(),base:()=>setFleet([...BASE]),invite:()=>inviteQr(),lang:()=>showLang(),acc:()=>showAcc(),video:()=>showVideo(),login:()=>connect(),signup:()=>connect(true),logout:()=>leaveAcc(),learn:()=>learn(),close,resume:()=>halted()?resume():close(),menu:()=>{if(top()==='end'&&early())return;if(NET)leave();menu()},lobby:()=>{if(top()==='end'&&early())return;toLobby()},
  adv:()=>showAdv(),today:()=>{ADV=null;startLevel(-1)},hint:()=>advHint(),again:()=>startLevel(ADV.i),again2:()=>startLevel(ADV.i),skip:()=>quitTuto(),first:()=>{held=null;withBots=true;solo.foes=1;solo.level=0;PREP.pGo()},tuto2:()=>startTuto(ADV.tuto.c,ADV.i),undo1:()=>{$('puzzle').hidden=true;advUndo()},nextlv:()=>startLevel(ADV.i+1),
  restart:()=>ADV?.tuto?startTuto(ADV.tuto.c,ADV.i):ADV?startLevel(ADV.i):newMatch(M.P,M.mode,S.map),
  chrono:()=>{limit={30:15,15:60,60:0,0:30}[limit]??30;tl=limit;store('autrou-chrono',limit);settings();drawTime()},
@@ -2173,6 +2277,7 @@ addEventListener('pointerup',e=>{
  if(q!==cur()){sel[S.turn]=q.id;sure=null;aim=-1}
  const d=((a>b?dx>0?1:3:dy>0?2:0)-view+4)%4;go(d);
 });
+$('acF').addEventListener('submit',e=>e.preventDefault());
 $('pit').addEventListener('click',e=>{document.activeElement?.blur();if(e.detail||!can())return; // sans souris ni doigt : lecteur d'écran
  const a=e.target.closest('.arr'),p=e.target.closest('.pc');if(a)go(+a.dataset.d);else if(p&&S.ps[p.dataset.id].team===S.turn)choose(S.ps[p.dataset.id])});
 
@@ -2193,9 +2298,10 @@ function cycle(k){sure=null;aim=-1;const l=S.ps.filter(p=>p.alive&&p.team===S.tu
 const dynamite=()=>{if(!S.dyn[S.turn]){msg=tr('Pas de dynamite : passez sur une caisse pour en ramasser');FX.no();draw()}else act(blast,'x')};
 addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey)return;
- if(e.target.tagName==='INPUT'){if(e.code==='Escape')close();else if(/Enter$/.test(e.code)||e.key==='Enter'){if(e.target.id==='code')typed();else e.target.blur()}return}
+ if(e.target.tagName==='INPUT'){if(e.code==='Escape')close();else if(/Enter$/.test(e.code)||e.key==='Enter'){if(e.target.id==='code')typed();else if(e.target.id==='acP'){e.preventDefault();connect()}else if(e.target.id==='acN'){e.preventDefault();$('acP').focus()}else e.target.blur()}return}
  const c=e.code;
  if(LBL[c]&&/^Key/.test(c)&&/^\p{L}$/u.test(e.key)&&LBL[c]!==e.key.toUpperCase()){LBL[c]=e.key.toUpperCase();if(S)draw()}
+ if(e.target.id==='vid'&&c!=='Escape'&&c!=='Tab')return; // lecture, son et avance au clavier
  if(inMenu||top())return nav(e);
  if(/^Arrow|^Space$|^Backspace$/.test(c))e.preventDefault();
  if(e.repeat)return;
@@ -2218,7 +2324,7 @@ setInterval(()=>{const n=performance.now(),dt=Math.min(NET?5:.5,(n-last)/1000);l
  tl-=dt;if(tl<=0)pass(S.turn);else drawTime()},100);
 
 settings();gain([],true); // succès déjà mérités avant cette version
-menu();netButtons();joinHash();
+menu();netButtons();joinHash();quietSync();
 }
 </script>
 </body>
