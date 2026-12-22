@@ -204,6 +204,7 @@ kbd{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 
 .stack{display:grid;gap:12px}
 #seats li.free{opacity:.6}
 #video .card{display:grid;gap:12px;padding:14px}#vid{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100dvh - 130px);background:#2b1a12;border-radius:10px}#vidM{text-align:center;font-weight:700}#vidM:empty{display:none}
+#flU{margin-top:12px}
 #acF{display:grid;gap:12px}#acF[hidden]{display:none}#acF label{display:grid;gap:5px;font-weight:700}#acF input{letter-spacing:.02em;text-transform:none;font-size:20px}#acc p{text-align:center}#acM{min-height:1.3em;font-weight:700}#acM.bad{color:#b3261e}#bAcc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ask{display:grid;grid-template-columns:1fr auto;gap:12px}
 input{font:700 22px/1 Saira,sans-serif;letter-spacing:.12em;text-transform:uppercase;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);width:100%}
@@ -365,7 +366,7 @@ input.nick::placeholder{color:#2b1a12a0}
  <h2>Compte</h2><p id="acT"></p>
  <form id="acF"><label>Pseudo<input id="acN" maxlength="12" autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Mot de passe<input id="acP" type="password" maxlength="64" autocomplete="current-password"></label></form>
  <p id="acM" role="status"></p>
- <button type="button" data-do="login" id="acGo" class="go">Se connecter</button><button type="button" data-do="signup" id="acNew">Créer un compte</button><button type="button" data-do="logout" id="acOut">Se déconnecter</button><button data-do="close">Retour</button>
+ <button type="button" data-do="login" id="acGo" class="go">Se connecter</button><button type="button" data-do="signup" id="acNew">Créer un compte</button><button type="button" data-do="logout" id="acOut">Se déconnecter</button><button data-do="close" id="acNo">Retour</button>
 </div></div>
 <div class="over" id="online" hidden><div class="card small">
  <h2>Jouer en ligne</h2>
@@ -391,7 +392,7 @@ input.nick::placeholder{color:#2b1a12a0}
 </div></div>
 <div class="over" id="fleet" hidden><div class="card">
  <div class="head"><h2>Choisir les engins</h2><button data-do="close">Retour<span class="esc"> (Échap)</span></button></div>
- <p id="flMsg" aria-live="polite"></p><div id="flB"></div><button data-do="base">Remettre les 3 de base</button>
+ <p id="flMsg" aria-live="polite"></p><div class="pick" id="flU"></div><div id="flB"></div><button data-do="base">Remettre les 3 de base</button>
 </div></div>
 <script>
 /* Langues. Le français est dans la page ; les autres sont dans langues/xx.js, et seule celle qui sert est chargée. Un texte sans traduction reste en français. */
@@ -426,6 +427,7 @@ const TYPES={
 // Une bétonnière n'a que POURS coulées (p.b) par manche ou par énigme : sans limite, deux bétonnières reboucheraient tout et la partie ne finirait jamais.
 const BASE=['bull','comp','charg'], FLEET=[...BASE,'grue','pelle','beton'], POURS=3;
 const okFleet=l=>Array.isArray(l)&&l.length<=FLEET.length&&new Set(l).size===l.length&&l.every(t=>FLEET.includes(t))&&l.some(t=>t!=='beton'); // la bétonnière seule ne fait tomber personne
+const okUnits=v=>Number.isInteger(v)&&v>=0&&v<=4; // engins par équipe ; 0 : selon le terrain
 const CFG={firstCrack:2,ramp:5,bonusEvery:2};
 /* Terrains : B bulldozer, C compacteur, L chargeuse, . dalle, _ trou, # bloc de béton, * dynamite.
    glace : groupes de dalles gelées au hasard au départ ; gel : un groupe de plus tous les 2 tours de table.
@@ -456,7 +458,7 @@ const MAPS={
  {nom:'La croisée',plan:['.........','.........','.._..._..','....#....','...#*#...','....#....','.._..._..','...BCB...','...B.L...']},
  {nom:'Banquise',glace:4,plan:['.........','.........','.........','....#....','...#*#...','....#....','.........','...CBC...','....B....']}]};
 const HOME={2:[0,2],3:[0,1,3],4:[0,1,2,3]}; // direction de départ de chaque équipe
-const SIZE={2:7,3:9,4:9}, LIMIT=3; // à 2 joueurs, 3 engins tombés = manche perdue
+const SIZE={2:7,3:9,4:9}, LIMIT=3; // à 2 joueurs, 3 engins tombés = manche perdue (tous s'il y en a moins)
 const inb=(s,x,y)=>x>=0&&y>=0&&x<s.n&&y<s.n;
 const solid=(s,x,y)=>inb(s,x,y)&&s.tiles[y*s.n+x]>0;
 const icy=(s,x,y)=>solid(s,x,y)&&s.ice[y*s.n+x]===1;
@@ -473,14 +475,15 @@ function orbit(n,p,i){
 }
 // Engins d'une équipe à partir de ceux du terrain. Avec les 3 de base, rien ne change. Sinon chaque engin choisi a au moins une place,
 // tirés au sort s'il y en a trop, et les cases gardent leur engin d'origine tant que c'est possible.
-function crew(list,fleet){
- if(fleet.length===BASE.length&&BASE.every(t=>fleet.includes(t)))return list;
- const use=fleet.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).slice(0,list.length).map(q=>q[1]), out=list.map(t=>use.includes(t)?t:null);
+function crew(list,fleet,less){
+ if(!less&&fleet.length===BASE.length&&BASE.every(t=>fleet.includes(t)))return list;
+ let use;do use=fleet.map(t=>[Math.random(),t]).sort((a,b)=>a[0]-b[0]).slice(0,list.length).map(q=>q[1]);while(!okFleet(use));
+ const out=list.map(t=>use.includes(t)?t:null);
  const n=t=>out.filter(o=>o===t).length, by=k=>[...use].sort((a,b)=>k*(n(a)-n(b)))[0];
  for(const t of use)if(!n(t))out[out.includes(null)?out.indexOf(null):out.lastIndexOf(by(-1))]=t;
  out.forEach((t,i)=>{if(!t)out[i]=by(1)});return out;
 }
-function newRound(P,map,first,fleet=BASE){
+function newRound(P,map,first,fleet=BASE,units=0){
  const m=MAPS[P][map], n=SIZE[P], ps=[], s={P,n,map,tiles:Array(n*n).fill(1),ice:Array(n*n).fill(0),ps,bonus:[],
   dyn:Array(P).fill(0),kills:Array(P).fill(0),out:[],rank:Array(P).fill(1),last:[],turn:first,first,acts:1,max:1,round:1,st:Array.from({length:P},()=>[0,0,0,0,0])};
  m.plan.join('').split('').forEach((c,i)=>{
@@ -494,8 +497,12 @@ function newRound(P,map,first,fleet=BASE){
  });
  ps.sort((a,b)=>(a.team<0)-(b.team<0)||a.team-b.team).forEach((p,i)=>p.id=i);
  // Même composition pour tous, à la même place vue de chaque camp (à 2 joueurs, Bleu est tourné de 180°, donc lu à l'envers).
- const side=t=>{const l=ps.filter(p=>p.team===t);return P===2&&t?l.reverse():l}, was=side(0).map(p=>p.type), now=crew(was,fleet);
+ const side=t=>{const l=ps.filter(p=>p.team===t);return P===2&&t?l.reverse():l}, was=side(0).map(p=>p.type), less=units>0&&units<was.length;
+ // Moins d'engins que de places : on tire au sort les places gardées, les mêmes pour tous.
+ const keep=was.map((_,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).slice(0,less?units:was.length).map(q=>q[1]).sort((a,b)=>a-b), now=was.map(()=>null);
+ crew(keep.map(i=>was[i]),fleet,less).forEach((t,k)=>now[keep[k]]=t);
  for(let t=0;t<P;t++){const q={};was.forEach((k,i)=>(q[k]??=[]).push(now[i]));for(const p of side(t)){p.type=q[p.type].shift();if(p.type==='beton')p.b=POURS}}
+ if(less){const l=ps.filter(p=>p.type);ps.length=0;l.forEach((p,i)=>{p.id=i;ps.push(p)})}
  for(let k=m.glace||0;k--;)freeze(s);
  return s;
 }
@@ -595,7 +602,7 @@ function winner(s){
   const k=Math.max(...s.last.map(t=>s.kills[t])), b=s.last.filter(t=>s.kills[t]===k);return b.length>1?-1:b[0]}
  const a=lost(s,0),b=lost(s,1);
  if(a===b) return left(s,0)+left(s,1)?null:-1;
- return Math.max(a,b)>=LIMIT?(a<b?0:1):null;
+ return Math.max(a,b)>=Math.min(LIMIT,Math.max(left(s,0)+a,left(s,1)+b))?(a<b?0:1):null; // moins de 3 engins par équipe : tous doivent tomber
 }
 // Combien de dalles seraient coupées du centre une fois ces cases et les dalles fissurées tombées ?
 function cut(s,gone){
@@ -1172,16 +1179,16 @@ function clean(o,deep=0){
  return deep<7&&typeof o==='object'&&Object.keys(o).length<200&&Object.entries(o).every(([k,v])=>/^[a-zA-Z0-9]{1,12}$/.test(k)&&(k==='n'&&typeof v==='string'?v.length<25&&tidy(v)===v:clean(v,deep+1)));
 }
 function validDoc(d){
- if(!clean(d)||d?.v!==8||!(d.seq>0)||!d.id||![2,3,4].includes(d.P)||!Array.isArray(d.seats)||d.seats.length!==4||!(d.limit>=0&&d.limit<=60))return false;
+ if(!clean(d)||d?.v!==9||!(d.seq>0)||!d.id||![2,3,4].includes(d.P)||!Array.isArray(d.seats)||d.seats.length!==4||!(d.limit>=0&&d.limit<=60))return false;
  if(!d.people||typeof d.people!=='object'||Object.keys(d.people).length>4||!goodLooks(Object.values(d.people))||!d.seats.every(x=>x===null||typeof x==='string'&&Object.hasOwn(d.people,x)))return false;
  const okMap=m=>m==='hasard'||!!MAPS[d.P][m]&&typeof m==='number';
- if(!okMap(d.mode)||!okFleet(d.fleet))return false;
+ if(!okMap(d.mode)||!okFleet(d.fleet)||!okUnits(d.nb))return false;
  if(!d.S)return d.S===null&&d.pause===null;
  if(d.pause!==null&&!(d.pause?.by>=0&&d.pause.by<d.P&&d.pause.n>=0))return false;
  const s=d.S,n=SIZE[d.P],cell=v=>v>=-1&&v<=n, team=v=>v>=0&&v<d.P;
  return s.P===d.P&&s.n===n&&!!MAPS[d.P][s.map]&&[s.tiles,s.ice].every(a=>Array.isArray(a)&&a.length===n*n)&&Array.isArray(s.ps)&&s.ps.length<60&&s.ps.every((p,i)=>p.id===i&&Object.hasOwn(TYPES,p.type)&&(p.b===undefined||p.b>=0&&p.b<=POURS)&&[p.j,p.k].every(v=>v===undefined||v>=-1&&v<n*n)&&cell(p.x)&&cell(p.y)&&p.team>=-1&&p.team<d.P)
   &&Array.isArray(s.bonus)&&s.bonus.every(b=>cell(b.x)&&cell(b.y))&&[s.dyn,s.kills,s.rank].every(a=>Array.isArray(a)&&a.length===d.P&&a.every(v=>v>=0&&v<100))&&[s.out,s.last].every(a=>Array.isArray(a)&&a.every(team))&&team(s.turn)&&team(s.first)&&s.acts>=0&&s.acts<=s.max&&s.max<=2&&Array.isArray(s.st)&&s.st.length===d.P&&s.st.every(l=>Array.isArray(l)&&l.length===5&&l.every(v=>v>=0&&v<1e5))
-  &&!!d.M&&d.M.P===d.P&&okFleet(d.M.fleet)&&okMap(d.M.mode)&&!!MAPS[d.P][d.M.next]&&Array.isArray(d.M.score)&&d.M.score.length===2&&Array.isArray(d.M.look)&&d.M.look.length===d.P&&goodLooks(d.M.look)&&Array.isArray(d.M.pz)&&d.M.pz.length===d.P&&d.M.pz.every(v=>v>=0&&v<=PAUSES)&&[d.M.t0,d.M.tours,d.M.dur].every(v=>v>=0)&&(d.won===null||d.won===-1||team(d.won))&&typeof d.ev?.k==='string';
+  &&!!d.M&&d.M.P===d.P&&okFleet(d.M.fleet)&&okUnits(d.M.nb)&&okMap(d.M.mode)&&!!MAPS[d.P][d.M.next]&&Array.isArray(d.M.score)&&d.M.score.length===2&&Array.isArray(d.M.look)&&d.M.look.length===d.P&&goodLooks(d.M.look)&&Array.isArray(d.M.pz)&&d.M.pz.length===d.P&&d.M.pz.every(v=>v>=0&&v<=PAUSES)&&[d.M.t0,d.M.tours,d.M.dur].every(v=>v>=0)&&(d.won===null||d.won===-1||team(d.won))&&typeof d.ev?.k==='string';
 }
 </script>
 <script>
@@ -1289,13 +1296,13 @@ const keyHelp=t=>{const k=KEYS[t];return `<span>${dirs(t)}</span><span>${tr('ava
 let onStore=null; // prévenu de chaque enregistrement (comptes)
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}onStore?.(k)};
 let limit=+(store('autrou-chrono')??30), snd=store('autrou-son')!=='0';
-let fleet=[...BASE]; // engins choisis, lus plus bas
+let fleet=[...BASE], units=0; // engins choisis et nombre par équipe, lus plus bas
 const saved={2:store('autrou-terrain'),3:store('autrou-terrain3'),4:store('autrou-terrain4')}; // dernier terrain choisi par mode
 const readJson=(k,ok,def)=>{try{const o=JSON.parse(store(k));return ok(o)?o:def}catch{return def}};
 const bare=o=>{o.h??=0;o.m??=0;o.k??=0;return o}; // profils enregistrés avant les tenues
 const me=readJson('autrou-moi',o=>goodLook({...bare(o),c:o.c??0}),{n:'',c:null,h:0,m:0,k:0}); // mon nom et ma couleur préférée
 const solo=readJson('autrou-solo',o=>[1,2,3].includes(o.foes)&&[0,1,2].includes(o.level),{foes:1,level:0});
-fleet=readJson('autrou-engins',okFleet,fleet);
+fleet=readJson('autrou-engins',okFleet,fleet);units=readJson('autrou-nombre',okUnits,0);
 const local=readJson('autrou-local',o=>[2,3,4].includes(o.P)&&o.list.length===4&&goodLooks(o.list.map(bare)),{P:2,list:[0,1,2,3].map(c=>({n:'',c,h:0,m:0,k:0}))});
 let ADV=null; // énigme en cours : {i, hist, hint, demo}
 let S=null, M=null, sel=[], sure=null, undo=null, busy=false, won=null, endAt=0, msg='', tl=limit, inMenu=true, wantPause=false, onMap=null;
@@ -1470,16 +1477,16 @@ async function present(ev,mine){
 
 /* manches et parties */
 function load(map,aid=-1){
- pend=[];M.gid=1+Math.floor(Math.random()*9e8);S=newRound(M.P,map,M.first,M.fleet);won=undo=sure=null;busy=wantPause=false;tl=limit;
+ pend=[];M.gid=1+Math.floor(Math.random()*9e8);S=newRound(M.P,map,M.first,M.fleet,M.nb);won=undo=sure=null;busy=wantPause=false;tl=limit;
  sel=Array.from({length:S.P},(_,t)=>S.ps.find(p=>p.team===t).id);
  msg=begins();
  if(aid>=0){S.dyn[aid]=1;msg+='. '+gift(aid)}
  build();drawTime();
 }
 // look : nom et couleur de chaque camp ; bots : niveau du robot de chaque camp, -1 pour un humain
-function newMatch(P,mode,map,{look,bots,fleet}=M){
+function newMatch(P,mode,map,{look,bots,fleet,nb=0}=M){
  ADV=null;
- M={P,mode,look,bots,fleet,pz:Array(P).fill(PAUSES),score:[0,0],first:Math.random()*P|0,manche:1,next:0,aid:-1,t0:Date.now(),tours:0,dur:0};
+ M={P,mode,look,bots,fleet,nb,pz:Array(P).fill(PAUSES),score:[0,0],first:Math.random()*P|0,manche:1,next:0,aid:-1,t0:Date.now(),tours:0,dur:0};
  load(map??pick());play();commit({k:'n'});hello();
 }
 function play(){inMenu=false;$('menu').hidden=true;$('game').hidden=false;hideAll();document.activeElement?.blur()}
@@ -1549,7 +1556,7 @@ const emit=()=>{NET.sent=Date.now();const t=JSON.stringify(NET.doc);NET.links.fo
 const beat=bye=>{const t=JSON.stringify({d:NET.dev,s:NET.doc?.seq||0,i:NET.doc?.id||'',b:!!bye});NET.links.forEach(l=>l.send('p',t))};
 // un lancement compte pour 5 : il l'emporte sur un nom ou une couleur changés au même instant
 // Une pause ou une arrivée cède toujours devant un coup joué au même instant (à égalité, le plus petit identifiant gagne), puis elle est redemandée.
-const change=o=>{const k=o.ev?.k;NET.doc=JSON.parse(JSON.stringify({...NET.doc,...(k==='n'||k==='l'?{pause:null}:{}),...o,v:8,seq:(NET.doc?.seq||0)+(k==='n'?5:1),id:k==='j'||k==='z'?'zzzz'+randId(4):randId(8)}));emit()};
+const change=o=>{const k=o.ev?.k;NET.doc=JSON.parse(JSON.stringify({...NET.doc,...(k==='n'||k==='l'?{pause:null}:{}),...o,v:9,seq:(NET.doc?.seq||0)+(k==='n'?5:1),id:k==='j'||k==='z'?'zzzz'+randId(4):randId(8)}));emit()};
 const commit=ev=>{if(NET)change({P:S.P,S,M,won,ev})};
 // Identifiant de l'appareil, gardé pour retrouver sa place ; un deuxième onglet en prend un autre.
 async function device(){
@@ -1576,7 +1583,7 @@ function tellMe(){
 const robots=(look,P)=>{while(look.length<P)look.push({n:ROBOTS[look.length-1],c:free(look.map(o=>o.c)),h:[1,4,2,6][look.length-1],m:0,k:0});return look};
 // Le nombre de joueurs assis décide du jeu : 2, 3 ou 4 camps, avec des terrains faits pour.
 const seated=(list,d)=>{const l=list.filter(Boolean),P=Math.min(4,Math.max(2,l.length));return{seats:[...l,null,null,null,null].slice(0,4),people:folk(l,d.people),P,mode:P===d.P?d.mode:'hasard'}};
-const blank=seats=>({v:8,seq:1,pause:null,id:randId(8),P:2,mode:'hasard',fleet,limit,seats,people:folk(seats),S:null,M:null,won:null,ev:{k:'l'}});
+const blank=seats=>({v:9,seq:1,pause:null,id:randId(8),P:2,mode:'hasard',fleet,nb:units,limit,seats,people:folk(seats),S:null,M:null,won:null,ev:{k:'l'}});
 // make : ouvre le salon tout de suite ; auto : l'ouvre s'il n'existe pas encore ; watch : écran qui affiche sans jouer
 async function enter(code,{make,auto,watch,claim}={}){
  if(NET)leave();
@@ -1585,7 +1592,7 @@ async function enter(code,{make,auto,watch,claim}={}){
  const n=NET={code,dev:myId,doc:null,seat:-1,q:[],run:false,auto:!!auto,watch:!!watch,claim,seen:new Map(),born:Date.now(),sent:0,links:[]};
  if(make){n.doc=blank([watch?null:myId,null,null,null]);n.seat=watch?-1:0}
  try{history.replaceState(null,'',(watch?'?ecran':location.pathname)+'#'+code)}catch{}
- n.links=RELAYS.map(u=>relay(u,`autrou8/${code}/`,(t,x)=>{if(NET===n)hear(t,x)},()=>{if(NET===n){n.since||=Date.now();if(n.doc)emit();beat();lobby()}}));
+ n.links=RELAYS.map(u=>relay(u,`autrou9/${code}/`,(t,x)=>{if(NET===n)hear(t,x)},()=>{if(NET===n){n.since||=Date.now();if(n.doc)emit();beat();lobby()}}));
  $('meBox').innerHTML='';showLobby();awake();if(hosting)askAddress();
 }
 const create=()=>enter(randId(6,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'),{make:true,watch:hosting}); // le PC qui héberge regarde, sauf s'il demande à jouer
@@ -1735,7 +1742,7 @@ const teamCols=d=>{const l=d.seats.filter(Boolean).map(x=>({c:d.people[x].c}));r
 // Nouvelle partie en ligne avec ces appareils ; old : garde le terrain annoncé.
 function deal(list,old){
  const d=NET.doc,o=seated(list,d);limit=d.limit;Object.assign(d,o);NET.seat=o.seats.indexOf(NET.dev);
- newMatch(o.P,old?old.mode:o.mode,old?.next,{look:robots(o.seats.filter(Boolean).map(x=>({...o.people[x]})),o.P),bots:null,fleet:d.fleet});
+ newMatch(o.P,old?old.mode:o.mode,old?.next,{look:robots(o.seats.filter(Boolean).map(x=>({...o.people[x]})),o.P),bots:null,fleet:d.fleet,nb:d.nb});
 }
 const LOB={
  // les appareils partis ne comptent pas
@@ -1841,16 +1848,24 @@ const PREP={
  bSolo:()=>{withBots=true;prep();show('prep')},bLocal:()=>{withBots=false;prep();show('prep')},
  pFleet:()=>showFleet(),
  pMap:()=>{const l=cast();maps(l.length,()=>{prep();$('pGo').focus()},l.map(o=>COL[o.c]))},
- pGo:()=>{const l=cast(),P=l.length;newMatch(P,MAPS[P][saved[P]]?+saved[P]:'hasard',undefined,{look:l,bots:l.map((_,t)=>withBots&&t?solo.level:-1),fleet})}};
+ pGo:()=>{const l=cast(),P=l.length;newMatch(P,MAPS[P][saved[P]]?+saved[P]:'hasard',undefined,{look:l,bots:l.map((_,t)=>withBots&&t?solo.level:-1),fleet,nb:units})}};
 
 /* engins de la partie : les mêmes pour toutes les équipes. Réglés par celui qui lance la partie. */
-const fleetNow=()=>NET?.doc?.fleet||fleet, plain=()=>({c:me.c??0,h:0,m:0,k:0});
-function fleetRow(i){const l=fleetNow(),h=`<span>${tr('Engins')}</span>`+l.map(t=>art(t,COL[plain().c])).join('');if($(i).dataset.h!==h){$(i).innerHTML=$(i).dataset.h=h;$(i).setAttribute('aria-label',tr('Engins')+' : '+l.map(t=>TYPES[t].nom).join(', '))}}
+const fleetNow=()=>NET?.doc?.fleet||fleet, unitsNow=()=>NET?.doc?.nb??units, plain=()=>({c:me.c??0,h:0,m:0,k:0});
+function fleetRow(i){const l=fleetNow(),u=unitsNow(),h=`<span>${u?trn('{n} engin','{n} engins',u):tr('Engins')}</span>`+l.map(t=>art(t,COL[plain().c])).join(''); if($(i).dataset.h!==h){$(i).innerHTML=$(i).dataset.h=h;$(i).setAttribute('aria-label',(u?trn('{n} engin','{n} engins',u):tr('Engins'))+' : '+l.map(t=>TYPES[t].nom).join(', '))}}
 function showFleet(){
  $('flB').innerHTML=FLEET.map(t=>`<button data-fl="${t}"><i>${dress(t,plain())}</i><span><b>${TYPES[t].nom}</b><small>${TYPES[t].txt}</small></span></button>`).join('');
+ $('flU').innerHTML=tr('Nombre par équipe')+`<div class="seg">${[0,1,2,3,4].map(n=>`<button data-nb="${n}">${n||tr('Auto')}</button>`).join('')}</div><small></small>`;
  paintFleet();show('fleet');
 }
-function paintFleet(x){for(const b of $('flB').children)b.setAttribute('aria-pressed',fleetNow().includes(b.dataset.fl));$('flMsg').textContent=x||tr("Chaque équipe reçoit les mêmes engins. S'il y en a trop pour le terrain, ils sont tirés au sort.")}
+function paintFleet(x){for(const b of $('flB').children)b.setAttribute('aria-pressed',fleetNow().includes(b.dataset.fl));$('flMsg').textContent=x||tr("Chaque équipe reçoit les mêmes engins. S'il y en a trop, ils sont tirés au sort.");
+ const u=unitsNow();for(const b of $('flU').querySelectorAll('button'))b.setAttribute('aria-pressed',+b.dataset.nb===u);
+ $('flU').lastChild.textContent=!u?tr('Selon le terrain : 5 ou 6 à 2 joueurs, 4 à 3 ou 4 joueurs.'):u<4?tr('À 2 joueurs, la manche est perdue quand toute l’équipe est tombée.'):tr('À 2 joueurs, la manche est perdue à 3 engins tombés.');
+}
+function setUnits(n){
+ if(!okUnits(n)||NET&&(!boss()||S))return FX.no();
+ units=n;store('autrou-nombre',n);FX.pick();if(NET){change({nb:n,ev:{k:'l'}});lobby()}else prep();paintFleet();
+}
 function setFleet(l){
  if(!okFleet(l)){FX.no();return paintFleet(tr('Gardez au moins un engin capable de faire tomber les autres.'))}
  if(NET&&(!boss()||S))return FX.no();
@@ -2161,7 +2176,7 @@ const WHY={EMAIL_EXISTS:tr('Ce pseudo est déjà pris.'),TOO_MANY_ATTEMPTS_TRY_L
 const why=e=>WHY[e?.code]||(/CREDENTIAL|PASSWORD|EMAIL_NOT/.test(e?.code)?tr('Pseudo ou mot de passe incorrect.'):/TOKEN|USER_/.test(e?.code)?tr('Reconnectez-vous.'):tr('Le compte ne répond pas ({code}).',{code:e?.code||'?'}));
 const accSay=(t,bad)=>{$('acM').textContent=t;$('acM').classList.toggle('bad',!!bad)};
 function accDraw(){
- const on=!!acc?.r;$('acF').hidden=$('acGo').hidden=$('acNew').hidden=on;$('acOut').hidden=!on;$('acOut').disabled=$('acGo').disabled=$('acNew').disabled=false;
+ const on=!!acc?.r;$('acF').hidden=$('acGo').hidden=$('acNew').hidden=on;$('acOut').hidden=!on;$('acNo').textContent=on?tr('Retour'):tr('Jouer sans compte');$('acOut').disabled=$('acGo').disabled=$('acNew').disabled=false;
  $('acT').textContent=on?tr('Connecté : {nom}',{nom:acc.p}):tr('Facultatif : retrouvez vos étoiles, vos succès et vos tenues sur tous vos appareils.');
  accSay(on?acc.s?tr('Vos derniers progrès partiront dès que possible.'):tr('Progression enregistrée.'):acc?tr('Reconnectez-vous.'):'');
 }
@@ -2193,7 +2208,7 @@ const btns=()=>[...host().querySelectorAll('button')].filter(b=>b.offsetParent&&
 const from={}; // bouton à retrouver en refermant une fenêtre
 function show(id){from[id]=document.activeElement;$(id).hidden=false;$(id).scrollTop=0;($(id).querySelector('#grid .cur')||$(id).querySelector('.go')||btns()[0])?.focus({preventScroll:true})}
 function close(){
- const id=top();if(id==='adv'&&!inMenu&&ADV?.over)return menu();if(!id||id==='end'||id==='puzzle'||id==='lobby'||id==='pause'&&halted())return;$(id).hidden=true;stopVideo();
+ const id=top();if(id==='adv'&&!inMenu&&ADV?.over)return menu();if(!id||id==='end'||id==='puzzle'||id==='lobby'||id==='pause'&&halted())return;$(id).hidden=true;stopVideo();if(id==='acc'&&!acc?.r)store('autrou-sans','1');
  if(!top()&&!inMenu)document.activeElement?.blur();else if(from[id]?.offsetParent)from[id].focus({preventScroll:true});else (host().querySelector('.go:not([hidden])')||btns()[0])?.focus({preventScroll:true});
 }
 const mini=(s,cols,lv)=>`<svg viewBox="-.3 -.3 ${s.n+.6} ${s.n+.6}">${s.tiles.map((t,i)=>t?`<rect x="${i%s.n+.04}" y="${(i/s.n|0)+.04}" width=".92" height=".92" rx=".08" fill="${lv?t===2?'#f5a88c':s.ice[i]?'#a5dcf0':'var(--slab)':'var(--slab)'}"/>`:'').join('')}${lv?.but===2?`<rect x="${lv.flag%s.n+.14}" y="${(lv.flag/s.n|0)+.14}" width=".72" height=".72" rx=".1" fill="#fff" stroke="#2b1a12" stroke-width=".1" stroke-dasharray=".2 .12"/>`:''}${s.bonus.map(b=>`<rect x="${b.x+.22}" y="${b.y+.22}" width=".56" height=".56" rx=".1" fill="var(--red)"/>`).join('')}${s.ps.map(p=>`<g transform="translate(${p.x} ${p.y}) scale(.01) rotate(${p.dir*90} 50 50)">${ART[p.type](cols[p.team])}</g>`).join('')}</svg>`;
@@ -2230,6 +2245,7 @@ document.addEventListener('click',e=>{
  else if(b.dataset.m!==undefined){const v=b.dataset.m==='hasard'?'hasard':+b.dataset.m,P=mapsOf;saved[P]=v;store('autrou-terrain'+(P===2?'':P),v);$('maps').hidden=true;onMap(v)}
  else if(b.dataset.sk)pickSkin(b.dataset.sk,+b.dataset.v);
  else if(b.dataset.fl)pickFleet(b.dataset.fl);
+ else if(b.dataset.nb)setUnits(+b.dataset.nb);
  else if(b.dataset.wear)showSkins(b.dataset.wear);
  else if(b.dataset.take){if(NET){NET.claim=+b.dataset.take;seek()}}
  else if(b.id==='bRe')enter(lastRoom(),{auto:hosting,watch:hosting});
@@ -2325,6 +2341,7 @@ setInterval(()=>{const n=performance.now(),dt=Math.min(NET?5:.5,(n-last)/1000);l
 
 settings();gain([],true); // succès déjà mérités avant cette version
 menu();netButtons();joinHash();quietSync();
+if(CLOUD.cle&&!acc&&!NET&&!store('autrou-sans'))showAcc(); // première visite, sauf si on arrive par un QR code
 }
 </script>
 </body>
