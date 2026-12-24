@@ -249,6 +249,8 @@ kbd{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 
 .fiche{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 16px);background:var(--cream);color:var(--ink);border:4px solid var(--c);border-radius:14px;padding:7px 12px 8px;box-shadow:0 5px 0 #0005;line-height:1.25;text-align:left}.fiche.low{top:auto;bottom:8px}.fiche i{flex:none;width:52px;height:52px}.fiche i svg{width:100%;height:100%}.fiche>div{min-width:0}.fiche p{margin:3px 0}.fiche .st:first-child{margin-left:0}.fiche small{display:block;font-size:14px;font-weight:500}.fiche .nm{font-size:14px}
 .zone::before{content:"";position:absolute;inset:2%;background:#e23a1e59;border:3px dashed #c7230f;border-radius:12%;animation:pulse .6s infinite alternate}
 body .arr.guide.kill svg{color:var(--red)}
+.offre{display:grid;gap:8px;text-align:center;border-top:2px dashed #2b1a1240;padding-top:10px}.offre[hidden]{display:none}.offre p{font-size:15px;line-height:1.3;margin:0}#pzO{margin-top:12px}
+#rMe button{padding-inline:8px}#bSet{position:relative;display:flex;align-items:center;justify-content:center;gap:7px}#bSet svg{width:20px;height:20px;flex:none}#bSet span{min-width:0}#rMe.three{grid-template-columns:1fr 1fr}#rMe.three #bSet{grid-column:1/-1}#bSet.neuf::after{content:'';position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#d92b1f;border:2px solid #fff}
 #acF{display:grid;gap:12px}#acF[hidden]{display:none}#acF label{display:grid;gap:5px;font-weight:700}#acF input{letter-spacing:.02em;text-transform:none;font-size:20px}#acc p{text-align:center}#acM{min-height:1.3em;font-weight:700}#acM.bad{color:#b3261e}#bAcc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ask{display:grid;grid-template-columns:1fr auto;gap:12px}
 input{font:700 22px/1 Saira,sans-serif;letter-spacing:.12em;text-transform:uppercase;min-height:50px;border:3px solid var(--ink);border-radius:10px;padding:0 14px;background:#fff;color:var(--ink);width:100%}
@@ -335,8 +337,8 @@ input.nick::placeholder{color:#2b1a12a0}
  #time{grid-area:1/3;margin:0;width:100%}#game #goal{grid-area:1/3;margin:0;font-size:clamp(12.5px,1.9vw,14px);padding:6px 10px}
  #ctl{grid-area:2/3/-1/4;display:grid;gap:8px}#msg{margin:0;width:auto;max-width:none;position:static;transform:none;border-radius:12px;font-size:14px;line-height:1.25;padding:6px 10px}
  #take{margin:0}#ctl .ci{margin:0;width:100%}#ctl .ci>.coche{width:100%;white-space:normal;line-height:1.1}.rap{left:auto;right:0;translate:none;width:290px;padding:8px 12px 10px;gap:6px}.rap p{font-size:14px;line-height:1.25}#pad,.adv #pad{grid-template-columns:1fr 1fr;margin:0;gap:7px}#pad button,.adv #pad button{font-size:14px;min-height:44px}.emo{margin:0}
- @media(max-width:740px){#tr .cash,.tuto #pad button:disabled{display:none}.tuto #ctl{gap:6px}:is(:lang(ta),:lang(ja)) #game #goal{font-size:12px;line-height:1.2;padding:4px 8px}:lang(ta) #msg{font-size:12px;padding:4px 8px}:lang(ta) #game #pad button{font-size:12px;padding-inline:3px;overflow-wrap:anywhere;min-height:38px}:lang(ta) .tuto #where{display:none}:lang(ta) #ctl{gap:4px}:lang(ta) #msg{line-height:1.1}#top #turn{font-size:16px;padding:4px 10px}}
- #menu,body #menu{padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}#menu .in{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,100%);margin-inline:auto}#menu h1{font-size:44px;margin:0}#menu .in>p{align-self:center;margin:0;font-size:14px;line-height:1.3;padding-right:70px}#menu .in>.row,#bBack,#bRe{grid-column:1/-1}#menu .mode{font-size:19px;padding:6px 14px}#hero{opacity:.4}
+ @media(max-width:740px){#rMe #bSet svg,#tr .cash,.tuto #pad button:disabled{display:none}:lang(de) #game #pad button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}:lang(ta) #top button{padding-inline:5px;font-size:13px}.tuto #ctl{gap:6px}:is(:lang(ta),:lang(ja)) #game #goal{font-size:12px;line-height:1.2;padding:4px 8px}:lang(ta) #msg{font-size:12px;padding:4px 8px}:lang(ta) #game #pad button{font-size:12px;padding-inline:3px;overflow-wrap:anywhere;min-height:38px}:lang(ta) .tuto #where{display:none}:lang(ta) #ctl{gap:4px}:lang(ta) #msg{line-height:1.1}#top #turn{font-size:16px;padding:4px 10px}}
+ #menu,body #menu{padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}#menu .in{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,100%);margin-inline:auto}#menu h1{font-size:44px;margin:0}#menu .in>p{align-self:center;margin:0;font-size:14px;line-height:1.3;padding-right:70px}#menu .in>.row,#bBack,#bRe{grid-column:1/-1}#rMe:not(.three){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rMe button{padding-inline:6px;font-size:15px}#menu .mode{font-size:19px;padding:6px 14px}#hero{opacity:.4}
  .over{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));place-items:start center}.over .small{margin-block:auto}
 }
 @media(min-width:901px) and (max-height:800px){#menu{padding-block:14px}#menu .in{gap:9px}#menu .mode{font-size:21px;padding:6px 16px}#menu h1{font-size:clamp(56px,8vw,88px)}#menu .in>p{margin-bottom:2px}}
@@ -371,8 +373,7 @@ input.nick::placeholder{color:#2b1a12a0}
   <button id="bNet" class="mode">Jouer en ligne<small>2 à 4 appareils, avec un QR code</small></button>
   <button id="bLocal" class="mode">Sur cet appareil<small>2 à 4 joueurs, chacun son tour</small></button>
   <button id="bPal" class="mode">Missions et succès<small></small></button>
-  <div class="row three" id="rMe"><button data-wear="moi">Boutique</button><button data-do="learn" id="bLearn">Tutoriel</button><button data-do="video">Vidéo</button><button data-do="acc" id="bAcc" hidden>Compte</button></div>
-  <div class="row three"><button data-do="chrono"></button><button data-do="son"></button><button id="bLang" data-do="lang"></button><button data-do="plein" hidden></button></div>
+  <div class="row three" id="rMe"><button data-wear="moi">Boutique</button><button data-do="learn" id="bLearn">Tutoriel</button><button data-do="acc" id="bAcc" hidden>Compte</button><button data-do="opts" id="bSet"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M43 5h14l3 13 10 4 11-7 10 10-7 11 4 10 13 3v14l-13 3-4 10 7 11-10 10-11-7-10 4-3 13H43l-3-13-10-4-11 7L9 81l7-11-4-10-9-2V44l9-3 4-10-7-11 10-10 11 7 10-4zM50 33a17 17 0 1 0 0 34 17 17 0 0 0 0-34z" fill="currentColor" fill-rule="evenodd"/></svg><span>Réglages</span></button></div>
  </div>
  <button id="bCash" class="cash" data-wear="moi"></button>
 </div>
@@ -394,7 +395,7 @@ input.nick::placeholder{color:#2b1a12a0}
 
 <div class="over" id="end" hidden><div class="card small">
  <h2 id="eT"></h2><div class="big" id="eN"></div><ol id="list"></ol><div id="eX"></div><p id="eS"></p><div class="emo" id="emE" hidden></div>
- <button id="bNext" class="go"></button><button data-do="join">Jouer aussi sur cet appareil</button><div class="duo"><button id="bNextMap">Changer de terrain</button><button data-do="lobby">Retour au salon</button><button data-do="invite">Inviter (QR code)</button><button data-do="menu">Menu Start</button></div><div id="eQr" class="back" hidden></div>
+ <button id="bNext" class="go"></button><button data-do="join">Jouer aussi sur cet appareil</button><div class="duo"><button id="bNextMap">Changer de terrain</button><button data-do="lobby">Retour au salon</button><button data-do="invite">Inviter (QR code)</button><button data-do="menu">Menu Start</button></div><div id="eQr" class="back" hidden></div><div class="offre" id="eO" hidden><p>Facultatif : retrouvez vos étoiles, vos succès et vos tenues sur tous vos appareils.</p><button data-do="acc">Créer un compte</button></div>
 </div></div>
 <div class="over" id="pause" hidden><div class="card small">
  <h2 id="hT">Pause</h2>
@@ -402,7 +403,7 @@ input.nick::placeholder{color:#2b1a12a0}
  <button data-do="resume" id="hGo" class="go">Reprendre la partie</button><button data-do="restart">Recommencer la partie</button><button data-do="lobby">Retour au salon</button><button data-do="menu">Revenir au menu Start</button>
  <div class="row"><button data-do="chrono"></button><button data-do="son"></button><button data-do="plein" hidden></button></div>
 </div></div>
-<div class="over" id="puzzle" hidden><div class="card small"><h2 id="pzT"></h2><div id="pzS"></div><p id="pzP" style="text-align:center"></p><div id="pzB"></div></div></div>
+<div class="over" id="puzzle" hidden><div class="card small"><h2 id="pzT"></h2><div id="pzS"></div><p id="pzP" style="text-align:center"></p><div id="pzB"></div><div class="offre" id="pzO" hidden><p>Facultatif : retrouvez vos étoiles, vos succès et vos tenues sur tous vos appareils.</p><button data-do="acc">Créer un compte</button></div></div></div>
 <div id="toast" role="status" hidden></div><div id="emos" role="status"></div>
 <div class="over" id="skins" hidden><div class="card">
  <div class="head"><h2 id="skT"></h2><span class="cash"></span><button data-do="close" class="go">C'est bon<span class="esc"> (Échap)</span></button></div>
@@ -411,6 +412,7 @@ input.nick::placeholder{color:#2b1a12a0}
  <h3>Modèle</h3><div class="sks" id="skK"></div><h3>Chapeau</h3><div class="sks" id="skH"></div><h3>Carrosserie</h3><div class="sks" id="skM"></div><h3>Réactions</h3><p>En ligne, un toucher pendant la partie et tout le monde la voit.</p><div class="sks" id="skR"></div>
  <p id="skN" style="margin-top:16px"></p>
 </div></div>
+<div class="over" id="opts" hidden><div class="card small"><h2>Réglages</h2><div class="stack"><button id="bLang" data-do="lang"></button><button data-do="son"></button><button data-do="chrono"></button><button data-do="plein" hidden></button><button data-do="video">Vidéo</button></div><button data-do="close" class="go">Retour</button></div></div>
 <div class="over" id="lang" hidden><div class="card small"><h2 id="lnT"></h2><div id="lnB" class="stack"></div><button data-do="close">Retour</button></div></div>
 <div class="over" id="pal" hidden><div class="card">
  <div class="head"><h2>Missions et succès</h2><button data-do="close">Retour<span class="esc"> (Échap)</span></button></div>
@@ -1655,6 +1657,7 @@ function showEnd(){
  $('eX').innerHTML=stats(order.map(o=>o.t));
  $('list').innerHTML=S.P===2?'':order.map(o=>`<li style="--c:${col(o.t)}"><i></i><span>${tr(['1er','2e','3e','4e'][o.r-1])} ${nom(o.t)}${who(o.t)?` (${tr(who(o.t))})`:''}</span></li>`).join('');
  $('bNext').textContent=!over?tr('Manche suivante'):S.P===2&&nextP()===2?tr('Revanche'):tr('Rejouer');
+ offer('eO',over&&won===mySeat());
  endText();if($('end').hidden){inviteQr(false);endAt=Date.now();show('end')} // déjà ouvert : quelqu'un vient d'arriver ou de partir
 }
 // À la fin aussi, chaque appareil peut montrer le QR code du salon.
@@ -2110,7 +2113,7 @@ async function tutoStep(){
 // « Passer » saute une étape, pas tout le tutoriel ; à la dernière, on arrive à la règle de la victoire.
 function skipScene(){const T=ADV.tuto;if(T.c!==BASIC)return quitTuto();if(T.sc+1<INTRO.sc.length)return startTuto(BASIC,ADV.i,T.sc+1);tutoEnd(ADV)}
 function tutoEnd(a,quit){
- const T=a.tuto;busy=wantPause=false;a.over=true;draw();
+ const T=a.tuto;busy=wantPause=false;a.over=true;$('pzO').hidden=true;draw();
  if(T.c===BASIC){
   if(!quit&&!seen.includes(0)){seen.push(0);store('autrou-tutos',JSON.stringify(seen))} // le premier chantier de l'Aventure explique la même chose
   $('pzT').textContent=quit?tr('Le but du jeu'):tr('Vous savez jouer !');$('pzS').innerHTML=COG.replace('<svg','<svg class="star"');
@@ -2175,7 +2178,7 @@ function advEnd(s,n){
   FX.no();h=tr('Raté !');txt=L.but===2&&!S.ps.find(p=>p.vip).alive?tr("L'engin qui porte le drapeau est tombé."):L.but<2&&!left(S,0)?tr("Il ne vous reste plus d'engin."):L.but===1&&lost(S,0)?tr('Vous avez perdu un engin.'):tr('Plus de coups.');
   $('pzB').innerHTML=B('undo1',tr('Annuler le dernier coup'),1)+B('again',tr('Recommencer'))+B('hint',ADV.hint?tr('Voir la solution'):tr('Un indice'))+B('adv',tr('Choisir une énigme'));
  }
- $('pzT').textContent=h;$('pzS').innerHTML=star;$('pzP').textContent=txt;show('puzzle');
+ $('pzT').textContent=h;$('pzS').innerHTML=star;$('pzP').textContent=txt;offer('pzO',s>0&&!ADV.demo);show('puzzle');
 }
 
 /* missions et succès. pal : n compteurs, a succès gagnés, d missions du jour, b boulons, s série de jours. Tout reste dans ce navigateur. */
@@ -2364,10 +2367,12 @@ const WHY={EMAIL_EXISTS:tr('Ce pseudo est déjà pris.'),TOO_MANY_ATTEMPTS_TRY_L
 const why=e=>WHY[e?.code]||(/CREDENTIAL|PASSWORD|EMAIL_NOT/.test(e?.code)?tr('Pseudo ou mot de passe incorrect.'):/TOKEN|USER_/.test(e?.code)?tr('Reconnectez-vous.'):tr('Le compte ne répond pas ({code}).',{code:e?.code||'?'}));
 const accSay=(t,bad)=>{$('acM').textContent=t;$('acM').classList.toggle('bad',!!bad)};
 function accDraw(){
- const on=!!acc?.r;$('acF').hidden=$('acGo').hidden=$('acNew').hidden=on;$('acOut').hidden=!on;$('acNo').textContent=on?tr('Retour'):tr('Jouer sans compte');$('acOut').disabled=$('acGo').disabled=$('acNew').disabled=false;
+ const on=!!acc?.r;if(on)$('eO').hidden=$('pzO').hidden=true;$('acF').hidden=$('acGo').hidden=$('acNew').hidden=on;$('acOut').hidden=!on;$('acNo').textContent=on?tr('Retour'):tr('Jouer sans compte');$('acOut').disabled=$('acGo').disabled=$('acNew').disabled=false;
  $('acT').textContent=on?tr('Connecté : {nom}',{nom:acc.p}):tr('Facultatif : retrouvez vos étoiles, vos succès et vos tenues sur tous vos appareils.');
  accSay(on?acc.s?tr('Vos derniers progrès partiront dès que possible.'):tr('Progression enregistrée.'):acc?tr('Reconnectez-vous.'):'');
 }
+// Le compte n'est proposé qu'une fois, sur l'écran de la première victoire : avant, il n'y a rien à garder. Jamais en ligne, où un autre joueur peut relancer pendant qu'on écrit.
+function offer(id,win){const on=win&&!!CLOUD.cle&&!acc&&!NET&&!store('autrou-sans');$(id).hidden=!on;if(on)store('autrou-sans','1')}
 function showAcc(){accDraw();if(!acc?.r)$('acN').value=acc?.p||me.n||'';$('acP').value='';show('acc');quietSync()}
 async function connect(make){
  const p=tidy($('acN').value),w=$('acP').value;if($('acGo').disabled)return;
@@ -2391,7 +2396,7 @@ async function leaveAcc(){
 }
 
 /* fenêtres */
-const OV=['plein','video','acc','lang','maps','fleet','skins','pause','puzzle','pal','adv','end','lobby','online','prep'], top=()=>OV.find(i=>!$(i).hidden);
+const OV=['plein','video','acc','lang','opts','maps','fleet','skins','pause','puzzle','pal','adv','end','lobby','online','prep'], top=()=>OV.find(i=>!$(i).hidden);
 const hideAll=()=>{OV.forEach(i=>$(i).hidden=true);stopVideo()};
 const host=()=>$(top()||(inMenu?'menu':'game'));
 const btns=()=>[...host().querySelectorAll('button')].filter(b=>b.offsetParent&&!b.disabled);
@@ -2418,7 +2423,7 @@ MODE.addEventListener?.('change',()=>fullBtn());
 let wantFull=store('autrou-plein')!=='0'&&!noFull();
 function noFull(v){try{if(v!==undefined)sessionStorage.setItem('autrou-sorti',v?1:'');return !!sessionStorage.getItem('autrou-sorti')}catch{return false}}
 async function goFull(){wantFull=false;try{await(FULL.requestFullscreen?FULL.requestFullscreen({navigationUI:'hide'}):FULL.webkitRequestFullscreen());navigator.keyboard?.lock?.(['Escape'])?.catch(()=>{})}catch{}}
-function fullBtn(){for(const b of document.querySelectorAll('[data-do=plein]')){b.hidden=sansBarre()||!(canFull()||IOS&&!!document.querySelector('link[rel=manifest]'));b.textContent=IOS?tr('Plein écran'):inFull()?tr('Plein écran : oui'):tr('Plein écran : non');b.classList.toggle('go',IOS&&store('autrou-plein')!=='1');if(b.closest('#menu'))b.parentNode.classList.toggle('three',b.hidden)}}
+function fullBtn(){for(const b of document.querySelectorAll('[data-do=plein]')){b.hidden=sansBarre()||!(canFull()||IOS&&!!document.querySelector('link[rel=manifest]'));b.textContent=IOS?tr('Plein écran'):inFull()?tr('Plein écran : oui'):tr('Plein écran : non');b.classList.toggle('go',IOS&&store('autrou-plein')!=='1');if(b.closest('#opts'))$('bSet').classList.toggle('neuf',!b.hidden&&b.classList.contains('go'))}} // iPhone : un point sur Réglages tant que le mode d'emploi n'a pas été lu
 for(const k of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(k,()=>{if(!inFull()){navigator.keyboard?.unlock?.();if(document.hidden)wantFull=store('autrou-plein')!=='0';else noFull(true)}fullBtn()});
 addEventListener('click',e=>{if(wantFull&&e.isTrusted&&!sansBarre()&&canFull()&&!inFull()&&!e.target.closest?.('input,a,video,[data-do=plein]'))goFull()},true);
 function plein(){
@@ -2438,7 +2443,7 @@ function showLang(){
 }
 // La page se recharge dans la nouvelle langue ; un salon ouvert et sa place sont retrouvés grâce au code dans l'adresse.
 function setLang(k){if(!Object.hasOwn(LANGS,k))return;store('autrou-langue',k);if(k===LANG)return close();location.reload()}
-const DO={plein:()=>plein(),rappel:()=>{const l=[...document.querySelectorAll('[data-do=rappel]')],v=l[0].getAttribute('aria-checked')!=='true';l.forEach(b=>b.setAttribute('aria-checked',v));FX.pick()},
+const DO={opts:()=>show('opts'),plein:()=>plein(),rappel:()=>{const l=[...document.querySelectorAll('[data-do=rappel]')],v=l[0].getAttribute('aria-checked')!=='true';l.forEach(b=>b.setAttribute('aria-checked',v));FX.pick()},
  vu:()=>{if(document.querySelector('[data-do=rappel]').getAttribute('aria-checked')==='true')store('autrou-rappel',0);rapMet(false);document.activeElement?.blur()},indic:()=>{indic=!indic;store('autrou-indic',indic?1:0);settings();if(S&&!inMenu)say();document.activeElement?.blur();FX.pick()},join:()=>join(),base:()=>setFleet([...BASE]),invite:()=>inviteQr(),lang:()=>showLang(),buy:()=>buy(),acc:()=>showAcc(),video:()=>showVideo(),login:()=>connect(),signup:()=>connect(true),logout:()=>leaveAcc(),learn:()=>learn(),close,resume:()=>halted()?resume():close(),menu:()=>{if(top()==='end'&&early())return;if(NET)leave();menu()},lobby:()=>{if(top()==='end'&&early())return;toLobby()},
  adv:()=>showAdv(),today:()=>{ADV=null;startLevel(-1)},hint:()=>advHint(),again:()=>startLevel(ADV.i),again2:()=>startLevel(ADV.i),skip:()=>quitTuto(),first:()=>{held=null;withBots=true;solo.foes=1;solo.level=0;PREP.pGo()},tuto2:()=>startTuto(ADV.tuto.c,ADV.i),undo1:()=>{$('puzzle').hidden=true;advUndo()},nextlv:()=>startLevel(ADV.i+1),
  restart:()=>ADV?.tuto?startTuto(ADV.tuto.c,ADV.i):ADV?startLevel(ADV.i):newMatch(M.P,M.mode,S.map),
@@ -2576,7 +2581,6 @@ setInterval(()=>{const n=performance.now(),dt=Math.min(NET?5:.5,(n-last)/1000);l
 
 settings();gain([],true); // succès déjà mérités avant cette version
 menu();netButtons();joinHash();quietSync();
-if(CLOUD.cle&&!acc&&!NET&&!store('autrou-sans'))showAcc(); // première visite, sauf si on arrive par un QR code
 }
 </script>
 </body>
