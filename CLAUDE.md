@@ -11,8 +11,8 @@
 ## Où on en est
 
 - **Dernière session (2026-12-26)** : l'admin d'un salon peut retirer quelqu'un de la prochaine partie, et l'Aventure est devenue une carte illustrée (neuf régions, chantiers, nuages, bulldozer qui avance, tutoriel en première étape de chaque région). Le site se met à jour tout seul, même installé comme une appli. État partagé en version 10.
-- **État** : tout est dans `en-ligne/index.html`, traduits dans les 7 langues et testés en simulation (Chrome, et moteur de Safari pour la carte), **pas encore publiés**. Version en ligne, jouable sans le PC : https://augustinlet.github.io/au-trou-3ndb4ni3/ Seuls le jeu publié et ce fichier (`publie/`) sont sous git ; les outils, le trailer et la série n'ont aucune sauvegarde.
-- **Prochaine étape** : publier avec `./publier.sh` si le joueur est d'accord. Faire relire le tamoul par quelqu'un qui le parle.
+- **État** : tout est dans `en-ligne/index.html`, traduits dans les 7 langues et testés en simulation (Chrome, et moteur de Safari pour la carte), et **publié** le 2026-12-27 (contrôlé sur le vrai site). Jouable sans le PC : https://augustinlet.github.io/au-trou-3ndb4ni3/ Seuls le jeu publié et ce fichier (`publie/`) sont sous git ; les outils, le trailer et la série n'ont aucune sauvegarde.
+- **Prochaine étape** : à la prochaine publication, vérifier sur un vrai téléphone que l'appli installée se met à jour seule. Faire relire le tamoul par quelqu'un qui le parle.
 - **Vidéos** : épisode 1 « Le boulon » rendu (`serie/ep01/au-trou-ep01.mp4`). Court film « Au cas où » (`serie/film/`, voir son `LISEZMOI.md`) : rendu **en pause à la demande du joueur**, à relancer avec `./rendre.sh "B H"` quand il le dit (1 h 45 environ). Voix de synthèse pas validées à l'oreille.
 - **À tester** : sur un vrai iPhone (icône, encoche, son, glissé, carte), retrait d'un joueur avec de vrais amis, et avec quelqu'un qui découvre le jeu. Voir `TODO.md`.
 
