@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Au trou !</title>
 <meta name="claude:search" content="Jeu de plateau tour par tour en français, de 1 à 4 joueurs, seul contre des robots, sur le même écran ou chacun sur son téléphone avec un QR code. Chacun dirige des engins de chantier vus du dessus et pousse ceux des autres dans le vide, sur un terrain qui s'effondre, parfois verglacé. Duel en deux manches gagnantes ou bataille à quatre jusqu'au dernier en vie. Entre les dames, Abalone et le sumo, avec menus, règles et quatorze terrains.">
-<meta name="version" content="e130bb9d14ea 2026-12-28T15:19Z">
+<meta name="version" content="0e7e79992864 2026-12-28T15:28Z">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
@@ -166,7 +166,7 @@ kbd{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 
 .chap{margin-top:20px}
 #seek p,#found p,#elP{text-align:center}#huV{display:flex;align-items:center;justify-content:center;gap:18px;height:120px;margin:4px 0}#huV i{position:relative;width:84px;height:84px}#huV svg{position:relative;width:100%;height:100%}#huV b{font-size:34px}
 #huV .cherche::before,#huV .cherche::after{content:"";position:absolute;inset:8px;border:4px solid var(--y);border-radius:50%;animation:radar 2s ease-out infinite}#huV .cherche::after{animation-delay:1s}@keyframes radar{from{scale:.6;opacity:1}to{scale:1.7;opacity:0}}
-#acc{z-index:12}#ailleurs{z-index:20}#rendre{z-index:13}#rendre p,#ailleurs p{text-align:center}#aiM:empty{display:none}#eE li.sans{display:block;text-align:center}
+#acc,#plein{z-index:12}#ailleurs{z-index:20}#rendre{z-index:13}#rendre p,#ailleurs p{text-align:center}#aiM:empty{display:none}#eE li.sans{display:block;text-align:center}
 #huN{min-height:1.4em;margin:0;display:flex;justify-content:center;align-items:center;gap:8px;font-weight:700}#huN[hidden]{display:none}#huN:not(:empty)::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:#2f9e44;animation:direct 1.6s infinite}@keyframes direct{50%{opacity:.25}}
 #found{z-index:14}#novice{z-index:13}#novice .coche{background:none;box-shadow:none;margin-top:6px}#elo{z-index:13}#huE{font-weight:700}.petit{font-size:14px;line-height:1.35}
 #elL,#eE,#elR{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}#elL li,#eE li{display:flex;align-items:center;gap:10px;background:var(--sand);border-radius:10px;padding:6px 12px}#elL .moi{outline:3px solid var(--ink)}#elL li>b{min-width:1.2em}#elL .nm{white-space:normal;overflow:visible;flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}#elL small{display:block;font-weight:500;font-size:14px}#elL strong{font-size:20px}
@@ -2237,7 +2237,7 @@ let drawn='';
 function lobby(){
  if(!NET||S)return;
  const d=NET.doc, a=address(), lead=boss(), n=d?staying().length:0;
- $('lCode').textContent=NET.code;filmBtn();$('lApp').hidden=!NET.link||sansBarre()||!matchMedia('(pointer:coarse)').matches||!$('lInst').hidden;
+ $('lCode').textContent=NET.code;filmBtn();$('lApp').hidden=!NET.link||sansBarre()||!matchMedia('(pointer:coarse)').matches||!!inst;
  const key=a||noQr();if(drawn!==key){drawn=key;$('qr').innerHTML=a&&qrCode(a)?qrCode(a)+`<span>${tr('Scannez pour jouer')}</span>`:`<p class="wait">${key}</p>`}
  if(n>1)NET.swept=false;$('lMsg').textContent=(NET.swept?tr("Plus personne ne jouait : l'ancienne partie a été supprimée.")+' ':'')+(!linked()?tr('Connexion...'):!d?(Date.now()-NET.born>9000?tr('Aucun salon ouvert avec ce code pour le moment. Vérifiez le code.'):tr('Recherche du salon...')):NET.watch&&!n?tr('Scannez le QR code, puis choisissez votre nom et votre couleur.'):NET.watch&&!lead?tr('Le premier joueur arrivé lance la partie depuis son téléphone.'):isOff(NET.dev)?tr('Vous regarderez la prochaine partie, puis vous reviendrez.'):NET.seat<0&&!NET.watch?(n>3?tr('Le salon est complet : vous pourrez regarder la partie.'):tr('Arrivée dans le salon...')):lead?(n<2?tr('En attente des autres. Vous pouvez aussi lancer contre un robot.'):tr('Tout le monde est là ? Lancez la partie.')):tr('Le premier joueur va lancer la partie.'));
  $('seats').innerHTML=!d?'':d.seats.filter((x,t)=>t<d.P||isOff(x)).map((x,t)=>{const o=x&&d.people[x];return `<li style="--c:${o?COL[o.c]:'#0000'}" class="${!x?'free':isOff(x)?'out':''}"><i${o?' class="av"':''}>${o?dress('bull',o):''}</i><span class="nm">${o?o.n||NAMES[o.c]:tr('Place libre')}<small>${!x?tr('en attente'):isOff(x)?tr('regardera'):x===NET.dev?tr('vous'):gone(x)?tr('absent'):tr('prêt')}${o?.i?`, <span class="rk">${rankIcon(o.e,o.g)}${tr('{n} points',{n:o.e})}</span>`:''}</small></span>${x&&lead&&x!==NET.dev?banBtn(x):''}</li>`}).join('');
@@ -2830,13 +2830,13 @@ const FULL=document.documentElement, IOS=/iPhone|iPad|iPod/.test(navigator.userA
 const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement), canFull=()=>!IOS&&!!(FULL.requestFullscreen?document.fullscreenEnabled:document.webkitFullscreenEnabled);
 const MODE=matchMedia('(display-mode:fullscreen)'), sansBarre=()=>MODE.matches&&!inFull()||IOS&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches); // appli installée, ou F11. À relire à chaque fois : une page rechargée en plein écran démarre avant d'en être sortie
 MODE.addEventListener?.('change',()=>fullBtn());
-/* Installer l'appli : proposé à chaque visite du site sur un téléphone, jamais dans l'appli. Android : Chrome prévient quand c'est possible (donc pas si elle est déjà installée) et sa propre fenêtre s'ouvre.
-   iPhone et navigateurs sans cet avis : un mode d'emploi. Dans un salon, seulement si une touche suffit. */
-let inst=null; // l'avis de Chrome, qui ne sert qu'une fois
-function instBtn(){const web=!!document.querySelector('link[rel=manifest]')&&matchMedia('(pointer:coarse)').matches&&!sansBarre()&&!matchMedia('(display-mode:standalone)').matches;$('bInst').hidden=!web||!inst&&!IOS&&'onbeforeinstallprompt'in window;$('lInst').hidden=!web||!inst;if(NET&&!S)lobby()}
-async function install(){if(!inst){$('plI').hidden=!IOS;$('plA').hidden=IOS;return show('plein')}const e=inst;inst=null;try{await e.prompt();await e.userChoice}catch{}instBtn()}
+/* Installer l'appli : proposé à chaque visite du site sur un téléphone, jamais dans l'appli. Le bouton est là tout de suite, au menu et au salon : Chrome (Android) ne prévient
+   qu'après une touche et 30 s sur la page. Une fois prévenu, sa propre fenêtre s'ouvre ; avant, et sur iPhone ou ailleurs, un mode d'emploi. Refusé ou installé : plus rien jusqu'à la prochaine visite. */
+let inst=null, instNo=false; // l'avis de Chrome, qui ne sert qu'une fois ; déjà répondu pendant cette visite
+function instBtn(){const web=!!document.querySelector('link[rel=manifest]')&&matchMedia('(pointer:coarse)').matches&&!sansBarre()&&!matchMedia('(display-mode:standalone)').matches;$('bInst').hidden=$('lInst').hidden=!web||instNo;if(NET&&!S)lobby()}
+async function install(){if(!inst){$('plI').hidden=!IOS;$('plA').hidden=IOS;return show('plein')}const e=inst;inst=null;instNo=true;try{await e.prompt();await e.userChoice}catch{}instBtn()}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;instBtn()});
-addEventListener('appinstalled',()=>{inst=null;instBtn();toast(tr('Appli installée'),tr('Ouvrez le jeu avec sa nouvelle icône.'))});
+addEventListener('appinstalled',()=>{inst=null;instNo=true;instBtn();toast(tr('Appli installée'),tr('Ouvrez le jeu avec sa nouvelle icône.'))});
 let wantFull=store('autrou-plein')!=='0'&&!noFull();
 function noFull(v){try{if(v!==undefined)sessionStorage.setItem('autrou-sorti',v?1:'');return !!sessionStorage.getItem('autrou-sorti')}catch{return false}}
 async function goFull(){wantFull=false;try{await(FULL.requestFullscreen?FULL.requestFullscreen({navigationUI:'hide'}):FULL.webkitRequestFullscreen());navigator.keyboard?.lock?.(['Escape'])?.catch(()=>{})}catch{}}
