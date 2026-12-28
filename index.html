@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Au trou !</title>
 <meta name="claude:search" content="Jeu de plateau tour par tour en français, de 1 à 4 joueurs, seul contre des robots, sur le même écran ou chacun sur son téléphone avec un QR code. Chacun dirige des engins de chantier vus du dessus et pousse ceux des autres dans le vide, sur un terrain qui s'effondre, parfois verglacé. Duel en deux manches gagnantes ou bataille à quatre jusqu'au dernier en vie. Entre les dames, Abalone et le sumo, avec menus, règles et quatorze terrains.">
-<meta name="version" content="9f8ed9ce8b2f 2026-12-28T12:13Z">
+<meta name="version" content="4e07eab6e249 2026-12-28T13:41Z">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
@@ -262,11 +262,14 @@ kbd{display:inline-grid;place-items:center;min-width:27px;height:27px;padding:0 
 .coche{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-size:15px;background:var(--cream)}.coche::before{content:"";flex:none;width:20px;height:20px;border:3px solid var(--ink);border-radius:6px;background:#fff}.coche[aria-checked=true]::before{background:var(--y) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4.2 4.2L16 5.5' fill='none' stroke='%232b1a12' stroke-width='4'/%3E%3C/svg%3E") center/100%}.ci{position:relative;display:flex}#ctl .ci{display:none}
 .rap{display:none;position:absolute;z-index:8;left:-60px;top:calc(100% + 34px);width:min(310px,calc(100vw - 24px));background:var(--cream);border:4px solid var(--ink);border-radius:14px;padding:12px 14px 14px;box-shadow:0 6px 0 #0004;gap:10px;line-height:1.35}.rap p{margin:0;font-weight:700;font-size:16px}.rap .coche{background:none;box-shadow:none;justify-content:start;text-align:left;white-space:normal;line-height:1.15;padding:0;min-height:34px}
 .rappel .rap{display:grid}.rappel .ci>.coche{outline:4px solid var(--ink)}.ci>.coche{position:relative}.rappel .ci>.coche::after{content:"";position:absolute;z-index:9;left:50%;top:calc(100% + 3px);width:34px;height:40px;margin-left:-17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 40'%3E%3Cpath d='M17 3l14 17h-8v17H11V20H3z' fill='%23ffc91f' stroke='%232b1a12' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100%;pointer-events:none;animation:montre .5s infinite alternate}@keyframes montre{to{translate:0 7px}}
+.rg{position:relative}.fleche .rg{outline:4px solid var(--ink)}.fleche .rg::after{content:"";position:absolute;z-index:9;left:50%;top:calc(100% + 5px);width:34px;height:40px;margin-left:-17px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 40'%3E%3Cpath d='M17 3l14 17h-8v17H11V20H3z' fill='%23f0321e' stroke='%232b1a12' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100%;pointer-events:none;animation:montre .5s infinite alternate}
+.fleche #ctl .rg::after{width:27px;height:32px;margin-left:-13px}.fleche #ctl .rgs{margin-bottom:38px}.fleche #prep .rg::after{top:auto;bottom:calc(100% + 5px);rotate:180deg;animation-name:montre2}.fleche #lobby .rg::after{left:auto;right:calc(100% + 9px);top:calc(50% - 20px);rotate:90deg;animation-name:montre3}@keyframes montre3{to{translate:-7px 0}}@keyframes montre4{to{translate:4px 0}}@media(max-width:560px){.fleche #lobby .rg::after{right:auto;left:calc(100% + 8px);top:calc(50% - 16px);width:27px;height:32px;margin:0;rotate:-90deg;animation-name:montre4}}
 .st{white-space:nowrap;margin-left:8px;font-weight:700}#msg>span:not(.st){display:block;font-weight:500}
 #spy .land::before{border-color:var(--c);background:color-mix(in srgb,var(--c) 38%,#0006);opacity:1}.ring::before{content:"";position:absolute;inset:-3%;border:4px solid #fff;outline:3px solid var(--ink);border-radius:18%}
 .fiche{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:6;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100% - 16px);background:var(--cream);color:var(--ink);border:4px solid var(--c);border-radius:14px;padding:7px 12px 8px;box-shadow:0 5px 0 #0005;line-height:1.25;text-align:left}.fiche.low{top:auto;bottom:8px}.fiche i{flex:none;width:52px;height:52px}.fiche i svg{width:100%;height:100%}.fiche>div{min-width:0}.fiche p{margin:3px 0}.fiche .st:first-child{margin-left:0}.fiche small{display:block;font-size:14px;font-weight:500}.fiche .nm{font-size:14px}
 .zone::before{content:"";position:absolute;inset:2%;background:#e23a1e59;border:3px dashed #c7230f;border-radius:12%;animation:pulse .6s infinite alternate}
 .vole{z-index:3;pointer-events:none}.vole::before{content:"";position:absolute;inset:3%;border:3px dashed var(--c);border-radius:14%;background:#fff6}.vole svg{position:relative;width:100%;height:100%;opacity:.6}.vols{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;overflow:visible}.vols path,.vols circle{fill:#fff;stroke:var(--ink);stroke-width:.05;stroke-linejoin:round}.vols .ko path,.vols .ko circle{fill:#e23a1e;stroke:#fff}.vols .ko .x{fill:none;stroke-width:.08;stroke-linecap:round}
+.inst{display:flex;align-items:center;justify-content:center;gap:12px;padding:7px 16px;background:#fff;text-align:left}.inst[hidden]{display:none}.inst svg{width:30px;height:30px;flex:none}.inst b{display:block;font-size:18px;line-height:1.15}.inst small{font-size:14px;font-weight:500}#lInst{width:100%;margin:0 0 12px;min-height:44px}
 body .arr.guide.kill svg{color:var(--red)}
 .offre{display:grid;gap:8px;text-align:center;border-top:2px dashed #2b1a1240;padding-top:10px}.offre[hidden]{display:none}.offre p{font-size:15px;line-height:1.3;margin:0}#pzO{margin-top:12px}
 #rMe button{padding-inline:8px}#bSet{position:relative;display:flex;align-items:center;justify-content:center;gap:7px}#bSet svg{width:20px;height:20px;flex:none}#bSet span{min-width:0}#rMe.three{grid-template-columns:1fr 1fr}#rMe.three #bSet{grid-column:1/-1}#bSet.neuf::after{content:'';position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:#d92b1f;border:2px solid #fff}
@@ -357,9 +360,9 @@ input.nick::placeholder{color:#2b1a12a0}
  .side .bd{padding:3px 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 8px}.fleet{gap:1px}.fleet i{width:22px;height:22px}.line{min-height:21px;font-size:13px}.line svg{width:19px;height:19px}#pa p{display:none}#pa button{min-height:34px;font-size:13px;line-height:1.1;padding:3px 6px;width:100%}.four .line{display:none}
  #time{grid-area:1/3;margin:0;width:100%}#game #goal{grid-area:1/3;margin:0;font-size:clamp(12.5px,1.9vw,14px);padding:6px 10px}
  #ctl{grid-area:2/3/-1/4;display:grid;gap:8px}#msg{margin:0;width:auto;max-width:none;position:static;transform:none;border-radius:12px;font-size:14px;line-height:1.25;padding:6px 10px}
- #take{margin:0}#ctl .rgs{margin:0;width:100%;flex-direction:column;align-items:stretch}#game:has(#bPause[hidden]) .rgs{order:-1;flex-direction:column-reverse}#ctl .ci>.coche{width:100%;white-space:normal;line-height:1.1}#ctl .rgs>.rg{padding:5px 8px}#clip .card{width:min(700px,100%);grid-template-columns:auto 1fr;align-items:center;padding:10px;gap:14px}#clP{width:calc(100dvh - 40px)}#clX{min-height:0;font-size:16px}#clD .row{grid-template-columns:1fr 1fr}#clD #clR{grid-column:1/-1}#clD button{min-height:44px}.rap{left:auto;right:0;translate:none;width:290px;padding:8px 12px 10px;gap:6px}.rap p{font-size:14px;line-height:1.25}#pad,.adv #pad{grid-template-columns:1fr 1fr;margin:0;gap:7px}#pad button,.adv #pad button{font-size:14px;min-height:44px}.emo{margin:0}
+ #take{margin:0}#ctl .rgs{margin:0;width:100%;flex-direction:column;align-items:stretch}#game:has(#bPause[hidden]) .rgs{order:-1;flex-direction:column-reverse}#ctl .ci>.coche{width:100%;white-space:normal;line-height:1.1}#ctl .rgs>.rg{padding:5px 8px}.fleche #ctl .rgs{margin:0}.fleche #ctl .rg::after{left:auto;right:calc(100% + 9px);top:calc(50% - 16px);rotate:90deg;animation-name:montre3}#clip .card{width:min(700px,100%);grid-template-columns:auto 1fr;align-items:center;padding:10px;gap:14px}#clP{width:calc(100dvh - 40px)}#clX{min-height:0;font-size:16px}#clD .row{grid-template-columns:1fr 1fr}#clD #clR{grid-column:1/-1}#clD button{min-height:44px}.rap{left:auto;right:0;translate:none;width:290px;padding:8px 12px 10px;gap:6px}.rap p{font-size:14px;line-height:1.25}#pad,.adv #pad{grid-template-columns:1fr 1fr;margin:0;gap:7px}#pad button,.adv #pad button{font-size:14px;min-height:44px}.emo{margin:0}
  @media(max-width:740px){#rMe #bSet svg,#tr .cash,.tuto #pad button:disabled{display:none}:lang(de) #game #pad button{padding-inline:2px;font-size:12.5px;letter-spacing:-.02em}:lang(ta) #top button{padding-inline:5px;font-size:13px}.tuto #ctl{gap:6px}:is(:lang(ta),:lang(ja)) #game #goal{font-size:12px;line-height:1.2;padding:4px 8px}:lang(ta) #msg{font-size:12px;padding:4px 8px}:lang(ta) #game #pad button{font-size:12px;padding-inline:3px;overflow-wrap:anywhere;min-height:38px}:lang(ta) .tuto #where{display:none}:lang(ta) #ctl{gap:4px}:lang(ta) #msg{line-height:1.1}#top #turn{font-size:16px;padding:4px 10px}}
- #menu,body #menu{padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}#menu .in{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,100%);margin-inline:auto}#menu h1{font-size:44px;margin:0}#menu .in>p{align-self:center;margin:0;font-size:14px;line-height:1.3;padding-right:70px}#menu .in>.row,#bMaj,#bBack,#bRe{grid-column:1/-1}#rMe:not(.three){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rMe button{padding-inline:6px;font-size:15px}#menu .mode{font-size:19px;padding:6px 14px}#hero{opacity:.4}
+ #menu,body #menu{padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}#menu .in{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(760px,100%);margin-inline:auto}#menu h1{font-size:44px;margin:0}#menu .in>p{align-self:center;margin:0;font-size:14px;line-height:1.3;padding-right:70px}#menu .in>.row,#bInst,#bMaj,#bBack,#bRe{grid-column:1/-1}#rMe:not(.three){grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#rMe button{padding-inline:6px;font-size:15px}#menu .mode{font-size:19px;padding:6px 14px}#hero{opacity:.4}
  .over{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));place-items:start center}.over .small{margin-block:auto}
 }
 @media(min-width:901px) and (max-height:800px){#menu{padding-block:14px}#menu .in{gap:9px}#menu .mode{font-size:21px;padding:6px 16px}#menu h1{font-size:clamp(56px,8vw,88px)}#menu .in>p{margin-bottom:2px}}
@@ -387,6 +390,7 @@ input.nick::placeholder{color:#2b1a12a0}
  <div class="in">
   <h1>Au trou !</h1>
   <p>Poussez les engins des autres dans le vide avant que le chantier s'effondre.</p>
+  <button id="bInst" class="inst" data-do="inst" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="3" width="22" height="34" rx="4" fill="#fff" stroke="#2b1a12" stroke-width="3"/><path d="M20 9v13m-6-5l6 6 6-6M15 30h10" fill="none" stroke="#2b1a12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Installer l'appli</b><small>Plein écran, avec son icône</small></span></button>
   <button id="bMaj" class="mode go" data-do="maj" hidden>Nouvelle version du jeu<small></small></button>
   <button id="bBack" class="go">Reprendre la partie</button>
   <button id="bRe" class="go" hidden></button>
@@ -452,7 +456,7 @@ input.nick::placeholder{color:#2b1a12a0}
  <h2 id="pT"></h2><div id="pSet" class="stack"></div><div id="pWho"></div>
  <button id="pMap"></button><button id="pFleet" class="flt"></button><button id="pGo" class="go">Jouer</button><div class="bas"><button class="rg" data-do="film" hidden>Règles</button><button data-do="close">Retour</button></div>
 </div></div>
-<div class="over" id="plein" hidden><div class="card small"><h2>Plein écran</h2><p>Sur iPhone et iPad, le plein écran passe par une icône sur l’écran d’accueil.</p><ol><li>Touchez le bouton Partager de Safari. S’il n’est pas visible, touchez d’abord les trois petits points.</li><li>Choisissez « Sur l’écran d’accueil », puis « Ajouter ».</li><li>Ouvrez le jeu avec sa nouvelle icône.</li></ol><p>L’icône garde sa propre progression : créez un compte avant, puis connectez-vous dans l’appli pour retrouver la vôtre.</p><button data-do="close" class="go">C'est bon</button></div></div>
+<div class="over" id="plein" hidden><div class="card small"><h2>Installer l'appli</h2><p>Déjà installée ? Ouvrez-la avec son icône.</p><p id="plA" hidden>Ouvrez le menu du navigateur, puis choisissez « Installer » ou « Ajouter à l’écran d’accueil ».</p><div id="plI"><p>Sur iPhone et iPad, le plein écran passe par une icône sur l’écran d’accueil.</p><ol><li>Touchez le bouton Partager de Safari. S’il n’est pas visible, touchez d’abord les trois petits points.</li><li>Choisissez « Sur l’écran d’accueil », puis « Ajouter ».</li><li>Ouvrez le jeu avec sa nouvelle icône.</li></ol><p>L’icône garde sa propre progression : créez un compte avant, puis connectez-vous dans l’appli pour retrouver la vôtre.</p></div><button data-do="close" class="go">C'est bon</button></div></div>
 <div class="over" id="video" hidden><div class="card"><video id="vid" controls playsinline preload="none"></video><p id="vidM" role="status"></p><button data-do="close">Retour</button></div></div>
 <div class="over" id="acc" hidden><div class="card small">
  <h2>Compte</h2><p id="acT"></p>
@@ -472,6 +476,7 @@ input.nick::placeholder{color:#2b1a12a0}
 <div class="over" id="lobby" hidden><div class="card">
  <div class="head"><h2>Salon <span id="lCode"></span></h2><button class="rg" data-do="film">Règles</button><button data-do="menu">Quitter le salon</button></div>
  <p id="lApp" hidden>Vous avez l'appli ? Ouvrez-la, touchez « Jouer en ligne », puis « Scanner un QR code ».</p>
+ <button id="lInst" class="inst" data-do="inst" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="3" width="22" height="34" rx="4" fill="#fff" stroke="#2b1a12" stroke-width="3"/><path d="M20 9v13m-6-5l6 6 6-6M15 30h10" fill="none" stroke="#2b1a12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Installer l'appli</b></span></button>
  <div id="lb"><div id="qr"></div><div class="stack">
   <h3 id="lKind"></h3><p id="lMsg" aria-live="polite"></p><ol id="seats"></ol><div id="meBox" hidden></div>
   <button id="lGo" class="go">Lancer la partie</button>
@@ -483,7 +488,7 @@ input.nick::placeholder{color:#2b1a12a0}
 <div class="over" id="clip" hidden><div class="card">
  <div id="clP"><div id="clT"></div><div id="clM"></div><div id="clF"></div><span id="clL"></span><strong id="clE" class="big" hidden></strong><button id="clY" class="go" data-do="close" hidden></button></div>
  <div id="clD"><div id="clS" aria-hidden="true"></div><p id="clX" aria-live="polite"></p>
- <div class="row three"><button data-do="filmStop" id="clB"></button><button data-do="filmNext" id="clN">Suivant</button><button data-do="close" id="clR">Retour</button></div></div>
+ <div class="row three"><button data-do="filmPrev" id="clB"></button><button data-do="filmNext" id="clN">Suivant</button><button data-do="close" id="clR">Retour</button></div></div>
 </div></div>
 <div id="link" hidden>Connexion perdue, nouvel essai...</div>
 <div class="over" id="maps" hidden><div class="card">
@@ -2009,7 +2014,7 @@ let drawn='';
 function lobby(){
  if(!NET||S)return;
  const d=NET.doc, a=address(), lead=boss(), n=d?staying().length:0;
- $('lCode').textContent=NET.code;filmBtn();$('lApp').hidden=!NET.link||sansBarre()||!matchMedia('(pointer:coarse)').matches;
+ $('lCode').textContent=NET.code;filmBtn();$('lApp').hidden=!NET.link||sansBarre()||!matchMedia('(pointer:coarse)').matches||!$('lInst').hidden;
  const key=a||noQr();if(drawn!==key){drawn=key;$('qr').innerHTML=a&&qrCode(a)?qrCode(a)+`<span>${tr('Scannez pour jouer')}</span>`:`<p class="wait">${key}</p>`}
  if(n>1)NET.swept=false;$('lMsg').textContent=(NET.swept?tr("Plus personne ne jouait : l'ancienne partie a été supprimée.")+' ':'')+(!linked()?tr('Connexion...'):!d?(Date.now()-NET.born>9000?tr('Aucun salon ouvert avec ce code pour le moment. Vérifiez le code.'):tr('Recherche du salon...')):NET.watch&&!n?tr('Scannez le QR code, puis choisissez votre nom et votre couleur.'):NET.watch&&!lead?tr('Le premier joueur arrivé lance la partie depuis son téléphone.'):isOff(NET.dev)?tr('Vous regarderez la prochaine partie, puis vous reviendrez.'):NET.seat<0&&!NET.watch?(n>3?tr('Le salon est complet : vous pourrez regarder la partie.'):tr('Arrivée dans le salon...')):lead?(n<2?tr('En attente des autres. Vous pouvez aussi lancer contre un robot.'):tr('Tout le monde est là ? Lancez la partie.')):tr('Le premier joueur va lancer la partie.'));
  $('seats').innerHTML=!d?'':d.seats.filter((x,t)=>t<d.P||isOff(x)).map((x,t)=>{const o=x&&d.people[x];return `<li style="--c:${o?COL[o.c]:'#0000'}" class="${!x?'free':isOff(x)?'out':''}"><i${o?' class="av"':''}>${o?dress('bull',o):''}</i><span class="nm">${o?o.n||NAMES[o.c]:tr('Place libre')}<small>${!x?tr('en attente'):isOff(x)?tr('regardera'):x===NET.dev?tr('vous'):gone(x)?tr('absent'):tr('prêt')}</small></span>${x&&lead&&x!==NET.dev?banBtn(x):''}</li>`}).join('');
@@ -2579,14 +2584,21 @@ const FULL=document.documentElement, IOS=/iPhone|iPad|iPod/.test(navigator.userA
 const inFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement), canFull=()=>!IOS&&!!(FULL.requestFullscreen?document.fullscreenEnabled:document.webkitFullscreenEnabled);
 const MODE=matchMedia('(display-mode:fullscreen)'), sansBarre=()=>MODE.matches&&!inFull()||IOS&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches); // appli installée, ou F11. À relire à chaque fois : une page rechargée en plein écran démarre avant d'en être sortie
 MODE.addEventListener?.('change',()=>fullBtn());
+/* Installer l'appli : proposé à chaque visite du site sur un téléphone, jamais dans l'appli. Android : Chrome prévient quand c'est possible (donc pas si elle est déjà installée) et sa propre fenêtre s'ouvre.
+   iPhone et navigateurs sans cet avis : un mode d'emploi. Dans un salon, seulement si une touche suffit. */
+let inst=null; // l'avis de Chrome, qui ne sert qu'une fois
+function instBtn(){const web=!!document.querySelector('link[rel=manifest]')&&matchMedia('(pointer:coarse)').matches&&!sansBarre()&&!matchMedia('(display-mode:standalone)').matches;$('bInst').hidden=!web||!inst&&!IOS&&'onbeforeinstallprompt'in window;$('lInst').hidden=!web||!inst;if(NET&&!S)lobby()}
+async function install(){if(!inst){$('plI').hidden=!IOS;$('plA').hidden=IOS;return show('plein')}const e=inst;inst=null;try{await e.prompt();await e.userChoice}catch{}instBtn()}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;instBtn()});
+addEventListener('appinstalled',()=>{inst=null;instBtn();toast(tr('Appli installée'),tr('Ouvrez le jeu avec sa nouvelle icône.'))});
 let wantFull=store('autrou-plein')!=='0'&&!noFull();
 function noFull(v){try{if(v!==undefined)sessionStorage.setItem('autrou-sorti',v?1:'');return !!sessionStorage.getItem('autrou-sorti')}catch{return false}}
 async function goFull(){wantFull=false;try{await(FULL.requestFullscreen?FULL.requestFullscreen({navigationUI:'hide'}):FULL.webkitRequestFullscreen());navigator.keyboard?.lock?.(['Escape'])?.catch(()=>{})}catch{}}
 function fullBtn(){for(const b of document.querySelectorAll('[data-do=plein]')){b.hidden=sansBarre()||!(canFull()||IOS&&!!document.querySelector('link[rel=manifest]'));b.textContent=IOS?tr('Plein écran'):inFull()?tr('Plein écran : oui'):tr('Plein écran : non');b.classList.toggle('go',IOS&&store('autrou-plein')!=='1');if(b.closest('#opts'))$('bSet').classList.toggle('neuf',!b.hidden&&b.classList.contains('go'))}} // iPhone : un point sur Réglages tant que le mode d'emploi n'a pas été lu
 for(const k of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(k,()=>{if(!inFull()){navigator.keyboard?.unlock?.();if(document.hidden)wantFull=store('autrou-plein')!=='0';else noFull(true)}fullBtn()});
-addEventListener('click',e=>{if(wantFull&&e.isTrusted&&!sansBarre()&&canFull()&&!inFull()&&!e.target.closest?.('input,a,video,[data-do=plein]'))goFull()},true);
+addEventListener('click',e=>{if(wantFull&&e.isTrusted&&!sansBarre()&&canFull()&&!inFull()&&!e.target.closest?.('input,a,video,[data-do=plein],[data-do=inst]'))goFull()},true);
 function plein(){
- if(IOS){store('autrou-plein',1);fullBtn();return show('plein')}
+ if(IOS){store('autrou-plein',1);fullBtn();inst=null;return install()}
  if(inFull()){store('autrou-plein',0);wantFull=false;(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
  else{store('autrou-plein',1);noFull(false);goFull()}
 }
@@ -2628,21 +2640,30 @@ const FILM=[
  {t:()=>tr('Le bouton Dynamite montre où chacun va voler : poids 1, 2 cases ; poids 2, une seule. Un second appui fait tout sauter, même vos engins !'),dyn:1,sol:'...../...../...../...../.....',eng:'...../..c../lBb../...../.....',go:[[11,4]]},
  {t:()=>tr('Dalles bleues : de la glace. Un engin y glisse jusqu’au bout, et même dans le trou.'),sol:'...../.~~../...../...~~/.....',eng:'...../B..../...../.Bb../.....',go:[[5,1],[16,1]]}];
 const HAND='<svg viewBox="0 0 60 60"><path d="M24 56C18 50 12 43 10 36c-1-5 5-7 8-2l4 6V12a5 5 0 0 1 10 0v16l14 3c5 1 7 4 7 9 0 6-2 11-5 16z" fill="#fff" stroke="#2b1a12" stroke-width="4" stroke-linejoin="round"/></svg>';
-let film=null; // {l: scènes, k: scène en cours, t et d: temps passé et durée, stop: en pause, end: terminé}
+let film=null; // {l: scènes, k: scène en cours, t et d: temps passé et durée, end: terminé}
 // Jaune pour qui n'a fait ni le tutoriel ni vu le film. Pas en Aventure ni seul contre des robots.
-function filmBtn(){for(const b of document.querySelectorAll('.rg')){b.hidden=b.closest('#game')?!!ADV||alone():!!b.closest('#prep')&&withBots;b.classList.toggle('go',!!b.closest('#game')&&!seen.includes(BASIC)&&store('autrou-film')!=='1');b.title=tr('Les règles en une minute')}}
+function filmBtn(){for(const b of document.querySelectorAll('.rg')){b.hidden=b.closest('#game')?!!ADV||alone():!!b.closest('#prep')&&withBots;b.classList.toggle('go',!!b.closest('#game')&&!seen.includes(BASIC)&&store('autrou-film')!=='1');b.title=tr('Les règles en une minute')}ruleHint()}
+/* Première visite, sans compte : une flèche montre le bouton Règles, la première fois qu'il est à l'écran, pendant 7 s de suite (salon, réglages ou partie, une fois la bulle des indications fermée).
+   Jamais pour qui a un compte, a fait le tutoriel ou a déjà ouvert les règles. */
+let hintT=0;
+function ruleHint(){
+ if(hintT||acc?.r||seen.includes(BASIC)||store('autrou-film')==='1'||store('autrou-fleche')==='1')return;
+ let n=0;hintT=setInterval(()=>{const on=!acc?.r&&!rapOn()&&btns().some(b=>b.matches('.rg')&&b.getBoundingClientRect().bottom<innerHeight);n=on?n+1:0;document.body.classList.toggle('fleche',on);if(n>28)hintEnd()},250);
+}
+function hintEnd(){clearInterval(hintT);hintT=0;document.body.classList.remove('fleche');store('autrou-fleche',1)}
 function showFilm(){
+ hintEnd();
  const d=NET?.doc,[P,l,nb]=!inMenu?[S.P,S.ps.map(p=>p.type)]:NET?[d?.P,d?.fleet||BASE,d?.nb]:[local.P,fleet,units],f=new Set(l); // avant la partie : d'après les réglages choisis
  film={l:FILM.filter(x=>!x.si||x.si(f)),g:[P||2,inMenu?Math.min(LIMIT,nb||LIMIT):P>2?0:need(1)]};$('clS').innerHTML='<i><b></b></i>'.repeat(film.l.length);if($('clip').hidden)show('clip');roll(0);
 }
-function filmPad(){$('clB').textContent=film.end?tr('Revoir'):film.stop?tr('Lecture'):tr('Pause');$('clN').disabled=!!film.end;$('clR').classList.toggle('go',!!film.end)}
+function filmPad(){const e=!!film.end;$('clB').textContent=e?tr('Revoir'):tr('Précédent');$('clB').disabled=!e&&!film.k;$('clN').disabled=e;$('clR').classList.toggle('go',e)}
 // À votre tour pendant le film : on le dit, avec le temps qui reste. Un toucher ramène au plateau.
 function filmTurn(){const on=!!NET&&!!S&&!inMenu&&won===null&&!halted()&&myTurn(),x=on?tr('À votre tour !')+(limit?' '+Math.max(0,Math.ceil(tl))+' s':''):'';if($('clY').hidden===on)$('clY').hidden=!on;if($('clY').textContent!==x)$('clY').textContent=x}
 async function roll(k){
  const r=film={l:film.l,g:film.g,k,t:0,d:1}; // un nouvel objet arrête la lecture précédente
- filmTurn();[...$('clS').children].forEach((e,i)=>e.firstChild.style.transform=`scaleX(${+(i<k)})`);$('clE').hidden=true;filmPad();
- const nap=async ms=>{for(let t=0,q;t<ms;t+=q){let n;do{n=performance.now();await wait(40);if(film!==r)throw r}while(r.stop);q=Math.min(300,Math.max(40,performance.now()-n));r.t+=q;$('clS').children[r.k].firstChild.style.transform=`scaleX(${Math.min(1,r.t/r.d)})`}}; // au vrai temps : un téléphone lent saute des images, sans ralentir le film
- try{for(;r.k<r.l.length;r.k++)await shot(r,nap);r.end=true;store('autrou-film',1);filmBtn();$('clE').textContent=tr('Vous savez jouer !');$('clE').hidden=false;filmPad();$('clR').focus({preventScroll:true})}catch(e){if(e!==r)throw e}
+ filmTurn();[...$('clS').children].forEach((e,i)=>e.firstChild.style.transform=`scaleX(${+(i<k)})`);$('clE').hidden=true;
+ const nap=async ms=>{for(let t=0,q;t<ms;t+=q){const n=performance.now();await wait(40);if(film!==r)throw r;q=Math.min(300,Math.max(40,performance.now()-n));r.t+=q;$('clS').children[r.k].firstChild.style.transform=`scaleX(${Math.min(1,r.t/r.d)})`}}; // au vrai temps : un téléphone lent saute des images, sans ralentir le film
+ try{for(;r.k<r.l.length;r.k++){filmPad();await shot(r,nap)}r.end=true;store('autrou-film',1);filmBtn();$('clE').textContent=tr('Vous savez jouer !');$('clE').hidden=false;filmPad();$('clR').focus({preventScroll:true})}catch(e){if(e!==r)throw e}
 }
 async function shot(r,nap){
  const L=r.l[r.k],s=newLevel({...L,par:9}),n=s.n,lk=advLook(),x=L.t(r),P=(x,y)=>`--x:${x};--yy:${y}`,put=(e,x,y)=>{e.style.setProperty('--x',x);e.style.setProperty('--yy',y)};
@@ -2679,8 +2700,8 @@ function showLang(){
 }
 // La page se recharge dans la nouvelle langue ; un salon ouvert et sa place sont retrouvés grâce au code dans l'adresse.
 function setLang(k){if(!Object.hasOwn(LANGS,k))return;store('autrou-langue',k);if(k===LANG)return close();location.reload()}
-const DO={opts:()=>{versionInfo();show('opts');checkVersion()},plein:()=>plein(),rappel:()=>{const l=[...document.querySelectorAll('[data-do=rappel]')],v=l[0].getAttribute('aria-checked')!=='true';l.forEach(b=>b.setAttribute('aria-checked',v));FX.pick()},
- vu:()=>{if(document.querySelector('[data-do=rappel]').getAttribute('aria-checked')==='true')store('autrou-rappel',0);rapMet(false);document.activeElement?.blur()},indic:()=>{indic=!indic;store('autrou-indic',indic?1:0);settings();if(S&&!inMenu)say();document.activeElement?.blur();FX.pick()},join:()=>join(),base:()=>setFleet([...BASE]),invite:()=>inviteQr(),lang:()=>showLang(),scan:()=>showScan(),buy:()=>buy(),acc:()=>showAcc(),video:()=>showVideo(),film:()=>showFilm(),filmStop:()=>{if(film.end)return showFilm();film.stop=!film.stop;filmPad()},filmNext:()=>roll(film.k+1),login:()=>connect(),signup:()=>connect(true),logout:()=>leaveAcc(),learn:()=>learn(),close,resume:()=>halted()?resume():close(),menu:()=>{if(top()==='end'&&early())return;if(NET)leave();menu()},lobby:()=>{if(top()==='end'&&early())return;toLobby()},
+const DO={inst:()=>install(),opts:()=>{versionInfo();show('opts');checkVersion()},plein:()=>plein(),rappel:()=>{const l=[...document.querySelectorAll('[data-do=rappel]')],v=l[0].getAttribute('aria-checked')!=='true';l.forEach(b=>b.setAttribute('aria-checked',v));FX.pick()},
+ vu:()=>{if(document.querySelector('[data-do=rappel]').getAttribute('aria-checked')==='true')store('autrou-rappel',0);rapMet(false);document.activeElement?.blur()},indic:()=>{indic=!indic;store('autrou-indic',indic?1:0);settings();if(S&&!inMenu)say();document.activeElement?.blur();FX.pick()},join:()=>join(),base:()=>setFleet([...BASE]),invite:()=>inviteQr(),lang:()=>showLang(),scan:()=>showScan(),buy:()=>buy(),acc:()=>showAcc(),video:()=>showVideo(),film:()=>showFilm(),filmPrev:()=>film.end?showFilm():roll(film.k-1),filmNext:()=>roll(film.k+1),login:()=>connect(),signup:()=>connect(true),logout:()=>leaveAcc(),learn:()=>learn(),close,resume:()=>halted()?resume():close(),menu:()=>{if(top()==='end'&&early())return;if(NET)leave();menu()},lobby:()=>{if(top()==='end'&&early())return;toLobby()},
  adv:()=>showAdv(),today:()=>{ADV=null;startLevel(-1)},hint:()=>advHint(),again:()=>startLevel(ADV.i),again2:()=>startLevel(ADV.i),skip:()=>quitTuto(),first:()=>{held=null;withBots=true;solo.foes=1;solo.level=0;PREP.pGo()},tuto2:()=>startTuto(ADV.tuto.c,ADV.i),undo1:()=>{$('puzzle').hidden=true;advUndo()},nextlv:()=>startLevel(ADV.i+1),
  restart:()=>{if(ADV)return ADV.tuto?startTuto(ADV.tuto.c,ADV.i):startLevel(ADV.i);if(NET&&benched())return deal(staying(),nextP()===M.P?{mode:M.mode,next:S.map}:null);if(NET)NET.same=true;newMatch(M.P,M.mode,S.map)},
  bans:()=>{show('bans');banList()},maj:()=>update(true),
@@ -2852,7 +2873,7 @@ if(VERSION[0]){
  setInterval(()=>{if(document.hidden)return;if(Date.now()-checked>(NET&&!NET.doc?2e4:6e5))checkVersion();else if(newer1){versionInfo();update()}},1500);
 }
 
-settings();gain([],true); // succès déjà mérités avant cette version
+settings();instBtn();gain([],true); // succès déjà mérités avant cette version
 menu();netButtons();versionInfo();quietSync();
 if(VERSION[0]){
  if(readTry().v===VERSION[0]){sessionStorage.removeItem('autrou-maj');toast(tr('Jeu mis à jour'),tr('Vous avez la dernière version.'))}
